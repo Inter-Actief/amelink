@@ -18,7 +18,7 @@
                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pb-4"
                 >
                     <TileCard
-                        v-for="n in perpage"
+                        v-for="n in rows"
                         :key="n"
                         loading
                         facts=""
@@ -54,14 +54,7 @@
                     </TileCard>
                 </div>
             </Transition>
-            <Pagination
-                v-if="totalCount || loading"
-                v-bind="query"
-                :loading="loading"
-                :totalCount="totalCount!"
-                :limit="perpage"
-                :rowsPerPage="[perpage, 10]"
-            />
+            <Pagination v-if="totalCount || loading" :rowsPerPage="[6, 10]" />
         </template>
     </SectionCard>
 </template>
@@ -72,17 +65,15 @@ import { useGettext } from 'vue3-gettext'
 import SectionCard from '../ui/SectionCard.vue'
 import Pagination from '../ui/Pagination.vue'
 import TileCard from '../ui/TileCard.vue'
-import { useQuery } from '@/composables/queries'
+import { usePagedQuery } from '@/composables/queries'
 import { activityFacts, markedText } from '@/functions/functions.ts'
 import { imageSrc } from '@/composables/util'
 const { $gettext } = useGettext()
-const perpage = ref(6)
 
-const query = useQuery('upcomingActivities', { limit: perpage.value, beginDate: new Date() })
-const { result, loading } = query
-const queryResults = computed(() => result.value?.activities)
-const activityItems = computed(() => (queryResults.value ? queryResults.value.results : null))
-const totalCount = computed(() => queryResults.value?.totalCount)
+const { rows, loading, totalCount, result } = usePagedQuery('upcomingActivities', 6, {
+    beginDate: new Date(),
+})
+const activityItems = computed(() => result.value?.activities?.results ?? null)
 
 /** Short description per activity, rendered once so the tiles have a body. */
 const excerpts = ref<Record<string, string>>({})

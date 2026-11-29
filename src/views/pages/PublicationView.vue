@@ -1,25 +1,23 @@
 <script setup lang="ts">
 import Content from '@/components/ui/Content.vue'
 import SectionCard from '@/components/ui/SectionCard.vue'
-import { computed, ref, effect } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useGettext } from 'vue3-gettext'
 const { $gettext } = useGettext()
 import { publicationUrl } from '@/functions/functions.ts'
 import Pagination from '@/components/ui/Pagination.vue'
-import { useQuery } from '@/composables/queries'
+import { usePagedQuery } from '@/composables/queries'
 import TileCard from '@/components/ui/TileCard.vue'
 
-const limit = ref(50)
 const type = ref<string | undefined>(undefined)
-const query = useQuery('publicationOverview', { limit: limit.value, type: type.value })
-const totalCount = computed(() => query.result.value?.publications?.totalCount)
-const queryItems = computed(() => query.result.value?.publications?.results)
-const { loading, refetch } = query
-const types = computed(() => query.result.value?.publicationTypes?.map((p) => p?.typeName) ?? [])
-effect(() => {
-    refetch({ limit: limit.value, type: type.value })
+const { rows, loading, startOver, result } = usePagedQuery('publicationOverview', 50, {
+    type: type.value,
 })
-const selectedRows = ref(limit.value)
+const queryItems = computed(() => result.value?.publications?.results)
+const types = computed(() => result.value?.publicationTypes?.map((p) => p?.typeName) ?? [])
+
+// A filter asks a different question, so the list starts over with it.
+watch(type, (value) => startOver({ type: value }))
 </script>
 
 <template>
@@ -51,7 +49,7 @@ const selectedRows = ref(limit.value)
                 >
                     <template v-if="loading">
                         <TileCard
-                            v-for="_ in selectedRows"
+                            v-for="_ in rows"
                             :key="`skeleton-${_}`"
                             loading
                             aspect="a4"
@@ -72,14 +70,7 @@ const selectedRows = ref(limit.value)
                         />
                     </template>
                 </div>
-                <Pagination
-                    v-bind="query"
-                    :loading="loading"
-                    :limit="limit"
-                    :total-count="totalCount!"
-                    @update:rows="(rows) => (selectedRows = rows)"
-                >
-                </Pagination>
+                <Pagination />
             </template>
         </SectionCard>
     </Content>
