@@ -23,7 +23,7 @@
                         />
                         <div
                             v-if="props.name && !loading"
-                            class="section-title my-auto min-w-0 text-section! font-extrabold text-primary-contrast"
+                            class="my-auto min-w-0 text-section! font-extrabold text-primary-contrast"
                         >
                             {{ props.name }}
                         </div>

@@ -77,7 +77,7 @@
                                 <RouterLink
                                     v-if="child.route"
                                     :to="child.route"
-                                    class="block break-inside-avoid px-[1.2rem] py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
+                                    class="block break-inside-avoid px-5 py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
                                     @click="closeMenu"
                                 >
                                     {{ $gettext(child.labelKey) }}
@@ -87,7 +87,7 @@
                                     :href="child.url"
                                     target="_blank"
                                     rel="noopener"
-                                    class="block break-inside-avoid px-[1.2rem] py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
+                                    class="block break-inside-avoid px-5 py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
                                     @click="closeMenu"
                                 >
                                     {{ $gettext(child.labelKey) }}
@@ -250,7 +250,7 @@ function isActive(item: MenuItem) {
  *  attribute. The resting pair therefore wins and the active state never shows.
  *  Keep those three properties in the variants below and nowhere else. */
 const navLinkShared =
-    'relative flex h-full items-center gap-[0.3rem] whitespace-nowrap px-[clamp(0.3rem,0.35vw,0.45rem)] pt-[0.85rem] text-meta transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[0.3rem] after:origin-left after:bg-current after:transition-transform after:duration-200 hover:text-white hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current'
+    'relative flex h-full items-center gap-1 whitespace-nowrap px-[clamp(0.3rem,0.35vw,0.45rem)] pt-3 text-meta transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[0.3rem] after:origin-left after:bg-current after:transition-transform after:duration-200 hover:text-white hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current'
 
 const navLinkResting = 'font-medium text-white/90 after:scale-x-0'
 const navLinkCurrent = 'font-bold text-white after:scale-x-100'

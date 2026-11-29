@@ -31,7 +31,7 @@
                          literal: white on light, grey on dark. -->
                     <div
                         v-if="isLogo"
-                        class="flex h-[7.2rem] items-center justify-center bg-[var(--p-page-logo-plate)] p-[1.2rem]"
+                        class="flex h-[7.2rem] items-center justify-center bg-[var(--p-page-logo-plate)] p-5"
                     >
                         <Skeleton v-if="props.loading" height="100%" class="w-full" />
                         <img
@@ -64,7 +64,7 @@
                 </div>
 
                 <div
-                    class="flex flex-col gap-[0.35rem] px-4 py-4"
+                    class="flex flex-col gap-1.5 px-4 py-4"
                     :class="!isLogo ? compactBodyClasses : ''"
                 >
                     <!-- The loading state enumerates the same rows, in the same order
@@ -76,15 +76,15 @@
                          reserves none: its skeleton starts at the title. -->
                     <div
                         v-if="props.loading && !isLogo && !hasFacts"
-                        class="flex flex-row items-center justify-between gap-[0.6rem]"
+                        class="flex flex-row items-center justify-between gap-2"
                     >
-                        <Skeleton height="2.3rem" width="10rem" />
+                        <Skeleton height="2.1rem" width="10rem" />
                         <Skeleton v-if="props.label" height="2.1rem" width="5rem" />
                     </div>
 
                     <span
                         v-if="!props.loading && props.kicker && !labelText"
-                        class="tile-kicker text-meta font-medium text-[var(--p-text-muted-color)]"
+                        class="text-meta font-medium text-[var(--p-text-muted-color)]"
                         >{{ props.kicker }}</span
                     >
 
@@ -114,7 +114,7 @@
                         </div>
                         <div
                             v-else
-                            class="tile-facts flex flex-row items-center gap-[0.4rem] overflow-hidden text-meta leading-[1.35] text-[var(--p-text-muted-color)]"
+                            class="flex flex-row items-center gap-1.5 overflow-hidden text-meta leading-[1.35] text-[var(--p-text-muted-color)]"
                         >
                             <span class="min-w-0 truncate tabular-nums">{{ props.facts }}</span>
                             <template v-if="labelText">
@@ -143,24 +143,24 @@
                              card gets while it is hovered, not by a badge. -->
                         <div
                             v-if="!props.loading && (props.date || labelText)"
-                            class="flex flex-row items-center justify-between gap-[0.6rem]"
+                            class="flex flex-row items-center justify-between gap-2"
                         >
                             <span
                                 v-if="props.date"
-                                class="tile-date text-meta font-medium text-[var(--p-text-muted-color)] tabular-nums"
+                                class="text-meta font-medium text-[var(--p-text-muted-color)] tabular-nums"
                             >
                                 {{ dateParts.day }} {{ dateParts.monthYear }}
                             </span>
                             <span
                                 v-if="labelText"
-                                class="tile-label type-label text-meta font-semibold leading-[1.5]"
+                                class="type-label text-meta font-semibold leading-[1.5]"
                                 :style="typeVars"
                                 >{{ labelText }}</span
                             >
                         </div>
 
-                        <div class="flex flex-row items-start justify-between gap-[0.5rem]">
-                            <div v-if="props.loading" class="flex w-full flex-col gap-[0.2rem]">
+                        <div class="flex flex-row items-start justify-between gap-2">
+                            <div v-if="props.loading" class="flex w-full flex-col gap-1">
                                 <!-- A company name is one line; an article title wraps
                                      to two, which is what the grid sizes on. -->
                                 <Skeleton height="2.3rem" width="90%" />
@@ -205,7 +205,7 @@
                          tile by a line and shift the grid when the data lands. -->
                     <span
                         v-if="props.loading && !props.hideAction"
-                        class="link mt-auto inline-flex items-center gap-[0.35rem] pt-2"
+                        class="link mt-auto inline-flex items-center gap-1.5 pt-2"
                     >
                         <Skeleton height="2.3rem" width="6rem" />
                     </span>
@@ -213,7 +213,7 @@
                     <!-- a plain .link: the sliding underline is the site-wide one -->
                     <span
                         v-else-if="showFooter"
-                        class="link mt-auto inline-flex items-center gap-[0.35rem] pt-2 text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
+                        class="link mt-auto inline-flex items-center gap-1.5 pt-2 text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
                     >
                         {{ props.actionLabel || $gettext('Read more')
                         }}<ArrowRight class="size-[1.3rem]" />

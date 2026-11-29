@@ -18,16 +18,16 @@ Amelink is a Vue 3 + TypeScript SPA that renders content from a GraphQL API
 
 ## Quick Orientation
 
-| Layer | Tech | Key Files |
-|-------|------|-----------|
-| Framework | Vue 3 (Composition API, `<script setup>`) | `src/main.ts`, `src/App.vue` |
-| Build | Vite 6 | `vite.config.ts` |
-| Styles | Tailwind CSS v4 + PrimeVue 4 (`iaPreset`) | `src/styles/themePreset.ts`, `src/styles/style.css` |
-| Data | Apollo Client 3 + GraphQL Codegen | `src/apollo.ts`, `src/queries/queries.gql`, `src/gql/` |
-| State | Pinia (4 stores) | `src/stores/` |
-| Auth | OpenID Connect (`oidc-client-ts`, PKCE) | `src/stores/oidcStore.ts` |
-| i18n | Gettext (`vue3-gettext`) | `src/language/*.po`, `src/gettext.ts` |
-| Icons | Lucide Vue | `@lucide/vue` |
+| Layer     | Tech                                      | Key Files                                              |
+| --------- | ----------------------------------------- | ------------------------------------------------------ |
+| Framework | Vue 3 (Composition API, `<script setup>`) | `src/main.ts`, `src/App.vue`                           |
+| Build     | Vite 6                                    | `vite.config.ts`                                       |
+| Styles    | Tailwind CSS v4 + PrimeVue 4 (`iaPreset`) | `src/styles/themePreset.ts`, `src/styles/style.css`    |
+| Data      | Apollo Client 3 + GraphQL Codegen         | `src/apollo.ts`, `src/queries/queries.gql`, `src/gql/` |
+| State     | Pinia (4 stores)                          | `src/stores/`                                          |
+| Auth      | OpenID Connect (`oidc-client-ts`, PKCE)   | `src/stores/oidcStore.ts`                              |
+| i18n      | Gettext (`vue3-gettext`)                  | `src/language/*.po`, `src/gettext.ts`                  |
+| Icons     | Lucide Vue                                | `@lucide/vue`                                          |
 
 ## First-Time Setup
 
@@ -51,17 +51,22 @@ Amelink is a Vue 3 + TypeScript SPA that renders content from a GraphQL API
 ## Before You Edit
 
 1. **Generate types**: If you add or change GraphQL operations, run:
+
    ```bash
    yarn codegen
    ```
+
    This updates `src/gql/` from `src/queries/queries.gql`.
+
    > If you get TLS/certificate errors against a self-signed GraphQL server,
    > run: `NODE_TLS_REJECT_UNAUTHORIZED=0 yarn codegen` as a one-off workaround.
 
 2. **Regenerate translations** (if adding new `$gettext(...)` strings):
+
    ```bash
    yarn gettext:extract && yarn gettext:compile
    ```
+
    > **Important**: Before pushing a PR that introduces new `$gettext(...)`
    > strings, always run `yarn gettext:extract`. Otherwise those strings won't
    > be picked up for translation (via Weblate). Missing extraction is a
@@ -87,6 +92,7 @@ import { useQuery } from '@vue/apollo-composable'
 ```
 
 Steps for adding a new query:
+
 1. Add the operation to `src/queries/queries.gql`.
 2. Run `yarn codegen`.
 3. Import the generated document in `src/composables/queries.ts` and register
@@ -117,8 +123,7 @@ const queryResults = computed(() => result.value?.activities)
 ```
 
 ```vue
-<Pagination v-if="totalCount" v-bind="query" :totalCount="totalCount!"
-  :limit="perpage" />
+<Pagination v-if="totalCount" v-bind="query" :totalCount="totalCount!" :limit="perpage" />
 ```
 
 ### Async Queries
@@ -143,9 +148,11 @@ Wrap the whole `<script setup>` in a parent `<Suspense>` boundary when using
 ## Apollo Client Architecture (`src/apollo.ts`)
 
 Link chain (order matters):
+
 ```
 loadingLink → authLink → errorLink → httpLink
 ```
+
 - `loadingLink`: increments a counter in `loadingStore` for the global progress bar.
 - `authLink`: injects `authorization: JWT <id_token>` from the OIDC store.
 - `errorLink`: shows toast errors via `showError()` and decrements loading state.
@@ -241,13 +248,14 @@ for its own darker tile. That redefinition is the allowed escape hatch — a
 component may re-point a token for its subtree, never a literal
 `text-slate-500`. No fallback hexes in `var()`: the token always exists.
 
-Tailwind `slate`/`white`/`black` are reserved for text and scrims *over
-photographs*: hero scrim, mobile-menu caption, video letterbox.
+Tailwind `slate`/`white`/`black` are reserved for text and scrims _over
+photographs_: hero scrim, mobile-menu caption, video letterbox.
 
 Spacing is the `0.25rem` scale (`1rem = 9.6px`). Page gutter `px-6 md:px-10`,
-card padding `1rem`, grid gaps `gap-3`/`gap-4`. If you are about to write
-`p-[1.2rem]`, you want a scale step instead. (`--p-spacing: 1.1rem` is the
-rich-text rhythm, not a box padding.)
+card padding `1rem`, grid gaps `gap-3`/`gap-4`. Box rhythm takes a scale step
+rather than an arbitrary `p-[1.2rem]`; a measured one-off keeps its value and
+says why in a comment (`PlaceholderText`'s line-box gap is the example).
+(`--p-spacing: 1.1rem` is the rich-text rhythm, not a box padding.)
 
 Rounding is one value, `4px` (`--border-radius`). The Tailwind `rounded-*`
 scale and PrimeVue's `border.radius.*` are both pinned to it, so a call site
@@ -292,7 +300,7 @@ kind of `class="link"` caller).
   ```vue
   <script setup lang="ts">
   import { useGettext } from 'vue3-gettext'
-  const { $gettext } = useGettext();
+  const { $gettext } = useGettext()
   </script>
   <template>
     <h2>{{ $gettext('Past activities') }}</h2>
@@ -311,6 +319,7 @@ browser. The build uses `vite-plugin-env-runtime` to emit `config.js` for
 runtime access without rebuild.
 
 Key variables:
+
 - `VITE_AMELIE_GRAPHQL_API` — GraphQL endpoint
 - `VITE_AMELIE_MEDIA_URL` — CDN/media prefix for images
 - `VITE_OIDC_CLIENT`, `VITE_OIDC_URL`, `VITE_OIDC_SCOPE` — OIDC config
@@ -380,12 +389,13 @@ src/
 
 The repo uses **Prettier** + **ESLint** with the following conventions:
 
-| Tool | Config | Notes |
-|------|--------|-------|
-| Prettier | `.prettierrc.json` | `semi: false`, `singleQuote: true`, `printWidth: 100` |
-| ESLint | `eslint.config.ts` | Vue flat/essential, vue-ts recommended, vitest for `__tests__` |
+| Tool     | Config             | Notes                                                          |
+| -------- | ------------------ | -------------------------------------------------------------- |
+| Prettier | `.prettierrc.json` | `semi: false`, `singleQuote: true`, `printWidth: 100`          |
+| ESLint   | `eslint.config.ts` | Vue flat/essential, vue-ts recommended, vitest for `__tests__` |
 
 Run before committing:
+
 ```bash
 yarn format
 # yarn lint is currently broken, see below
@@ -396,6 +406,7 @@ yarn format
 > can rewrite files before failing. `yarn type-check` is the working gate.
 
 ESLint intentionally disables these rules:
+
 - `no-unused-vars` / `@typescript-eslint/no-unused-vars` — off
 - `@typescript-eslint/no-explicit-any` — off
 
@@ -440,6 +451,7 @@ git push -u origin <topic-branch>
 ```
 
 Before submission:
+
 - Check the title and description against the checklist above.
 - Inspect the diff for secrets, `.env.local` files, or private details.
 - Verify `yarn type-check` and `yarn lint` pass.
@@ -469,11 +481,11 @@ whether the PR still belongs in the product.
 
 ### Disposition
 
-| Verdict | When to use |
-|---------|-------------|
-| **MODERNIZE** | The goal is still useful and the implementation shape is still right. Rebase, resolve conflicts, test, update. |
-| **REWORK** | The goal is still useful, but a mechanical rebase would preserve the wrong implementation. Explain the smallest credible rewrite. Stop before pushing unless the user also asked for rework. |
-| **CLOSE** | The PR is superseded, obsolete, directionally wrong, or no longer worth its cost. Cite concrete evidence. Do not rebase an obsolete branch. |
+| Verdict       | When to use                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MODERNIZE** | The goal is still useful and the implementation shape is still right. Rebase, resolve conflicts, test, update.                                                                               |
+| **REWORK**    | The goal is still useful, but a mechanical rebase would preserve the wrong implementation. Explain the smallest credible rewrite. Stop before pushing unless the user also asked for rework. |
+| **CLOSE**     | The PR is superseded, obsolete, directionally wrong, or no longer worth its cost. Cite concrete evidence. Do not rebase an obsolete branch.                                                  |
 
 ### Steps for MODERNIZE
 
@@ -493,7 +505,8 @@ whether the PR still belongs in the product.
 ### What changed around it?
 
 Before deciding, inspect commits added to the base branch since the PR
- diverged. Ask:
+diverged. Ask:
+
 - Has the same problem already been solved?
 - Did APIs, types, schemas, or architectural boundaries change?
 - Would landing this restore old behavior or create two ways to do the same thing?

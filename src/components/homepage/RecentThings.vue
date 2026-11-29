@@ -126,7 +126,7 @@
                         <component
                             :is="spotlight.to ? RouterLink : 'a'"
                             v-bind="linkProps(spotlight)"
-                            class="link mt-1.5 inline-flex w-fit items-center gap-[0.35rem] text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
+                            class="link mt-1.5 inline-flex w-fit items-center gap-1.5 text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
                         >
                             {{ actionLabel(spotlight.kind) }}
                             <ArrowRight class="size-[1.3rem]" aria-hidden="true" />
@@ -144,7 +144,7 @@
                         :aria-label="`${kindLabel(item.kind)}: ${item.title}`"
                         class="group flex cursor-pointer items-center justify-between gap-2 border-b border-[var(--p-page-tile-border)] py-2 text-inherit no-underline last:border-b-0"
                     >
-                        <span class="flex min-w-0 items-center gap-[0.6rem]">
+                        <span class="flex min-w-0 items-center gap-2">
                             <span
                                 :title="kindLabel(item.kind)"
                                 class="inline-flex shrink-0 items-center text-[var(--p-text-muted-color)]"

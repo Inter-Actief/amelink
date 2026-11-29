@@ -74,15 +74,15 @@
  * one place.
  */
 @utility header-icon {
-  @apply size-[3.2rem] cursor-pointer place-items-center rounded-[var(--border-radius)] border-0 bg-transparent p-0 text-inherit transition-colors duration-150 hover:bg-white/15 [&_svg]:size-[1.8rem];
+  @apply size-[3.2rem] cursor-pointer place-items-center rounded border-0 bg-transparent p-0 text-inherit transition-colors duration-150 hover:bg-white/15 [&_svg]:size-[1.8rem];
 }
 
 @utility menu-icon {
-  @apply grid size-[3.2rem] cursor-pointer place-items-center rounded-[var(--border-radius)] border-0 bg-transparent p-0 text-primary transition-colors duration-150 hover:bg-primary/[0.07] [&_svg]:size-[1.8rem];
+  @apply grid size-[3.2rem] cursor-pointer place-items-center rounded border-0 bg-transparent p-0 text-primary transition-colors duration-150 hover:bg-primary/[0.07] [&_svg]:size-[1.8rem];
 }
 
 @utility header-action {
-  @apply border border-white/45 bg-transparent px-[1.1rem] py-[0.55rem] text-[1.4rem] font-medium text-inherit shadow-none transition-colors duration-150 hover:border-white/70 hover:bg-white/15;
+  @apply border border-white/45 bg-transparent px-4 py-2 text-meta font-medium text-inherit shadow-none transition-colors duration-150 hover:border-white/70 hover:bg-white/15;
 }
 
 @utility header-cta {

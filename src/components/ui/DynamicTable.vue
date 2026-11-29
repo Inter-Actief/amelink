@@ -7,7 +7,7 @@
                         <th
                             v-for="(column, index) in columns"
                             :key="column.key"
-                            class="border-0 bg-primary px-8 py-6 text-left text-white first:rounded-tl-[var(--border-radius)] last:rounded-tr-[var(--border-radius)]"
+                            class="border-0 bg-primary px-8 py-6 text-left text-white first:rounded-tl last:rounded-tr"
                             :class="{ 'sticky left-0 z-[1]': index < stickyColumns }"
                             :style="[
                                 column.width ? `width: ${column.width}rem` : '',
