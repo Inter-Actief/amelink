@@ -43,7 +43,7 @@ import { usePagedQuery } from '@/composables/queries'
 
 const { $gettext } = useGettext()
 
-const { rows, loading, result } = usePagedQuery('overviewNews', 10)
+const { rows, loading, result } = usePagedQuery('overviewNews', { rows: 10 })
 
 const newsItems = computed(() => result.value?.newsItems?.results ?? null)
 

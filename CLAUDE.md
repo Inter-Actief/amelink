@@ -23,9 +23,9 @@ Amelink is the modern Vue 3 frontend for **Inter-Actief**, a study association a
 
 All GraphQL operations live in `src/queries/queries.gql`. Running `yarn codegen` generates `TypedDocumentNode`s into `src/gql/`. The composable `src/composables/queries.ts` maps string names to these documents.
 
-A list that pages uses `usePagedQuery(key, defaultRows, otherVariables?)` from that
-module instead of `useQuery`: it pages the query, reads the count off the
-connection in the result, and renders as a bare `<Pagination />`. Where the list
+A list that pages uses `usePagedQuery(key, { rows })` from that module instead of
+`useQuery`: it pages the query, counts the connection in the result, and renders
+as a bare `<Pagination />`. Where the list
 stands lives in the URL (`?page=3&rows=10`), which is why `<RouterView>` in
 `App.vue` is keyed on a pagination-stripped location — see the Pagination section
 of the amelink skill before touching either.

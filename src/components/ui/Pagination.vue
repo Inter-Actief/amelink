@@ -16,7 +16,7 @@
         :first="offset"
         :rows="rows"
         :totalRecords="totalCount"
-        :rowsPerPageOptions="rowsPerpageOptions"
+        :rowsPerPageOptions="rowsPerPage"
         @page="handlePage"
     />
 </template>
@@ -24,22 +24,14 @@
 <script lang="ts" setup>
 import Paginator, { type PageState } from 'primevue/paginator'
 import Skeleton from 'primevue/skeleton'
-import { computed } from 'vue'
 import { usePagedList } from '@/composables/pagination'
 
-const props = defineProps<{
-    rowsPerPage?: Array<number>
-}>()
-
-// Everything else comes from usePagedQuery() in the component that renders this
-// list, which is also what keeps the page across a visit to one of the items.
+// Everything comes from usePagedQuery() in the component that renders this list
+// — the page, the page size, the sizes on offer, the count, the loading flag and
+// the move itself — and that is also what keeps the page across a visit to one
+// of the items. There is nothing to pass.
 const { pagination, goTo, loading, totalCount } = usePagedList()
-const { rows, offset } = pagination
-
-/** Copy, because the prop array must not be mutated. */
-const rowsPerpageOptions = computed(() =>
-    [...new Set([...(props.rowsPerPage ?? [10, 20, 30, 50]), rows.value])].sort((a, b) => a - b),
-)
+const { rows, offset, rowsPerPage } = pagination
 
 const handlePage = (e: PageState) => goTo(e.page + 1, e.rows)
 </script>

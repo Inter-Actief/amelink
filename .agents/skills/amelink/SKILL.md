@@ -107,12 +107,12 @@ query PastActivities($limit: Int, $offset: Int) {
     ...
 ```
 
-A paginated list is one call. `usePagedQuery(key, defaultRows, otherVariables?)`
-from `@/composables/queries` pages the query for you and provides what
-`<Pagination>` needs, so the bar itself is empty in the template:
+A paginated list is one call. `usePagedQuery(key, { rows, rowsPerPage?,
+variables? })` from `@/composables/queries` pages the query for you and provides
+what `<Pagination>` needs, so the bar itself is empty in the template:
 
 ```ts
-const { rows, loading, result } = usePagedQuery('videos', 20)
+const { rows, loading, result } = usePagedQuery('videos', { rows: 20 })
 const videos = computed(() => result.value?.videos?.results?.filter(Boolean) ?? [])
 ```
 
@@ -121,14 +121,16 @@ const videos = computed(() => result.value?.videos?.results?.filter(Boolean) ?? 
 <Pagination />
 ```
 
-There is nothing to pass it: the page, the page size, the count, the loading flag
-and the refetch come from the enclosing `usePagedQuery` (Vue `provide`/`inject`).
-Calling `<Pagination>` outside one throws with that instruction. The one
-exception is `:rowsPerPage="[6, 10]"` when a list offers its own page sizes.
+There is nothing to pass it: the page, the page size, the page sizes on offer,
+the count, the loading flag and the move come from the enclosing `usePagedQuery`
+(Vue `provide`/`inject`). Calling `<Pagination>` outside one throws with that
+instruction. A list with its own page sizes says so once, next to its row count:
+`usePagedQuery('upcomingActivities', { rows: 6, rowsPerPage: [6, 10] })`.
 
-The count is read from the connection in the result — the field carrying
-`totalCount` — so no `computed` for it either. A result with two connections is
-ambiguous: the first one wins.
+The count is the connection's `totalCount`, found by reading the query document
+for the one field that selects it — not `results.length`, which is only the page.
+Nothing has to be passed for it, and a query whose connection is unclear throws
+at setup rather than counting the wrong list.
 
 Where the list stands is in the **URL query**: `?page=3&rows=10`. That is what
 makes the back button work: paginate to page 3, open an item, press back, and the
@@ -164,8 +166,13 @@ const onPage = (event: DataTablePageEvent) => goTo(event.page + 1, event.rows)
 `startOver(variables?)` goes back to the first page, keeps the page size the
 visitor picked, and refetches with those variables merged into the query's own.
 `goTo(page, rows)` is what `<Pagination>` calls; it handles the page-size case by
-keeping the record, not the page number. Neither needs `refetch`, `set` or an
-`offset` at the call site.
+keeping the record, not the page number. Both only move the place — the query
+follows the URL, so nothing has to call `refetch`.
+
+The page in the URL is not trusted blindly: `?rows=500` becomes the largest size
+the list offers, `?page=abc` becomes page 1, and a page past the end of the list
+settles on the last page once `totalCount` is in. The address bar is rewritten to
+match, so a copied link never names a place the list cannot be in.
 
 Lists that page a PrimeVue `DataTable` by hand (`PastActivities`) skip
 `<Pagination>` and use `goTo`/`:first="offset"`/`:rows="rows"` themselves.

@@ -12,12 +12,15 @@ const { $gettext } = useGettext()
 const searchQuery = ref('')
 
 // The table pages itself, so it drives the list instead of <Pagination>.
-const { rows, offset, goTo, startOver, loading, totalCount, result } = usePagedQuery(
+const { rows, rowsPerPage, offset, goTo, startOver, loading, totalCount, result } = usePagedQuery(
     'pastActivities',
-    20,
     {
-        endDate: new Date(),
-        search: searchQuery.value.trim(),
+        rows: 20,
+        rowsPerPage: [10, 20, 30, 50, 100],
+        variables: {
+            endDate: new Date(),
+            search: searchQuery.value.trim(),
+        },
     },
 )
 
@@ -91,7 +94,7 @@ const onPage = (event: DataTablePageEvent) => goTo(event.page + 1, event.rows)
         :totalRecords="totalCount"
         lazy
         @page="onPage"
-        :rowsPerPageOptions="[10, 20, 30, 50, 100]"
+        :rowsPerPageOptions="rowsPerPage"
     >
         <Column field="startDate" :header="$gettext('Date')" style="width: 15%" class="font-mono">
         </Column>

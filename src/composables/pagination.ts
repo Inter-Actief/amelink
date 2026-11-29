@@ -1,11 +1,24 @@
-import { computed, inject, provide, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import {
+    computed,
+    inject,
+    provide,
+    ref,
+    watch,
+    watchEffect,
+    type ComputedRef,
+    type InjectionKey,
+    type Ref,
+} from 'vue'
+import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 
 /** Query parameters a paginated list writes its place to. */
 export const PAGINATION_PARAMS = ['page', 'rows'] as const
 
 const PAGE_PARAM = PAGINATION_PARAMS[0]
 const ROWS_PARAM = PAGINATION_PARAMS[1]
+
+/** Page sizes a list offers when it does not say otherwise. */
+export const PAGE_SIZES = [10, 20, 30, 50] as const
 
 const isCount = (value: unknown): value is number =>
     typeof value === 'number' && Number.isInteger(value) && value > 0
@@ -24,12 +37,14 @@ const readCount = (value: unknown): number | null => {
 
 export interface PaginationState {
     /** One-based page number: the same number the URL and the paginator show. */
-    page: ComputedRef<number>
+    page: Ref<number>
     /** Records per page. */
-    rows: ComputedRef<number>
+    rows: Ref<number>
     /** Records to skip, which is what a query wants as its `offset`. */
     offset: ComputedRef<number>
-    /** Remembers a new place in the list, in the URL of the page. */
+    /** Page sizes on offer: the list's own default plus what it accepts. */
+    rowsPerPage: ComputedRef<number[]>
+    /** Remembers a new place in the list; the URL follows. */
     set: (page: number, rows: number) => void
 }
 
@@ -37,45 +52,116 @@ export interface PaginationState {
  * Where a paginated list stands, kept in the URL query.
  *
  * The URL is what the history is built out of, so the browser's back button, a
- * reload and a copied link all return to the same page for free. The place is
- * replaced into the current entry instead of pushed, so turning pages does not
- * pile up entries to step back through.
+ * reload and a copied link all return to the same page for free. It is also the
+ * input: a navigation that changes the page is a change of the list, which the
+ * query follows. The place is replaced into the current entry instead of pushed,
+ * so turning pages does not pile up entries to step back through.
  *
  * One paginated list per route: the parameters are not namespaced.
  */
-export function usePagination(defaultRows: number): PaginationState {
+export function usePagination(
+    defaultRows: number,
+    offeredRows: readonly number[] = PAGE_SIZES,
+): PaginationState {
     const route = useRoute()
     const router = useRouter()
 
-    const rows = computed(() => readCount(route.query[ROWS_PARAM]) ?? defaultRows)
-    const page = computed(() => readCount(route.query[PAGE_PARAM]) ?? 1)
-    const offset = computed(() => (page.value - 1) * rows.value)
+    // A list's own default is always one of the sizes it offers, so a page size
+    // that came back from the URL can be handed straight to the paginator.
+    const sizes = computed(() => [...new Set([defaultRows, ...offeredRows])].sort((a, b) => a - b))
 
-    const set = (nextPage: number, nextRows: number) => {
-        const query = { ...route.query }
-        delete query[PAGE_PARAM]
-        delete query[ROWS_PARAM]
+    const readPage = () => readCount(route.query[PAGE_PARAM]) ?? 1
 
-        // The first page and the list's own page size are what the URL says by
-        // saying nothing, which keeps a shared link readable.
-        if (isCount(nextPage) && nextPage > 1) {
-            query[PAGE_PARAM] = String(nextPage)
+    const readRows = () => {
+        const wanted = readCount(route.query[ROWS_PARAM])
+
+        if (wanted === null) {
+            return defaultRows
         }
 
-        const nextRowsValue = isCount(nextRows) ? nextRows : defaultRows
-
-        if (nextRowsValue !== defaultRows) {
-            query[ROWS_PARAM] = String(nextRowsValue)
-        }
-
-        void router.replace({ query })
+        // A size the list does not offer cannot be honoured, so the offered size
+        // above it is used instead: `?rows=500` is a page of the list, not the
+        // whole collection in one go.
+        return sizes.value.find((size) => size >= wanted) ?? sizes.value[sizes.value.length - 1]
     }
 
-    return { page, rows, offset, set }
+    const page = ref(readPage())
+    const rows = ref(readRows())
+    const offset = computed(() => (page.value - 1) * rows.value)
+
+    // The URL is where the list stands, so a navigation that moves it — the back
+    // button, a menu link to the plain path — comes in through here and the
+    // query follows. Writes made by this composable land on the values the URL
+    // already has, so they change nothing on the way back.
+    watch(
+        () => [route.query[PAGE_PARAM], route.query[ROWS_PARAM]],
+        () => {
+            page.value = readPage()
+            rows.value = readRows()
+        },
+    )
+
+    /** The paging parameters for a place: what saying nothing already means is
+     *  left out, which keeps a shared link readable. */
+    const place = (atPage: number, atRows: number) => {
+        const query: Record<string, string> = {}
+
+        if (atPage > 1) {
+            query[PAGE_PARAM] = String(atPage)
+        }
+
+        if (atRows !== defaultRows) {
+            query[ROWS_PARAM] = String(atRows)
+        }
+
+        return query
+    }
+
+    /** The paging parameters as the address bar has them. */
+    const written = () => {
+        const query: Record<string, string> = {}
+
+        for (const param of PAGINATION_PARAMS) {
+            const value = route.query[param]
+
+            if (value !== undefined) {
+                query[param] = Array.isArray(value) ? value.join(',') : (value ?? '')
+            }
+        }
+
+        return query
+    }
+
+    const set = (nextPage: number, nextRows: number) => {
+        rows.value = isCount(nextRows) ? nextRows : defaultRows
+        page.value = isCount(nextPage) ? nextPage : 1
+    }
+
+    // The URL follows the list, and only says what can be read back into it: the
+    // first page and the list's own page size are left out, and a value the list
+    // cannot use (`?page=abc`, `?page=0`, `?rows=500`) is replaced by the one it
+    // resolves to instead of being left in the address bar to lie.
+    watchEffect(() => {
+        const wanted = place(page.value, rows.value)
+
+        if (JSON.stringify(wanted) === JSON.stringify(written())) {
+            return
+        }
+
+        const query: LocationQueryRaw = { ...route.query }
+
+        for (const param of PAGINATION_PARAMS) {
+            delete query[param]
+        }
+
+        void router.replace({ query: { ...query, ...wanted } })
+    })
+
+    return { page, rows, offset, rowsPerPage: sizes, set }
 }
 
-/** Moves the list to a page, fetching it. */
-export type PagedGoTo = (page: number, rows: number) => Promise<unknown> | void
+/** Moves the list to a page; the query follows the URL. */
+export type PagedGoTo = (page: number, rows: number) => void
 
 /** What a list needs to page itself: where it stands, how to move, what is
  *  loading, and how much there is in total. Handed to `<Pagination>` so call

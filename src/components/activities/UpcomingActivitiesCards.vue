@@ -54,7 +54,7 @@
                     </TileCard>
                 </div>
             </Transition>
-            <Pagination v-if="totalCount || loading" :rowsPerPage="[6, 10]" />
+            <Pagination v-if="totalCount || loading" />
         </template>
     </SectionCard>
 </template>
@@ -70,8 +70,10 @@ import { activityFacts, markedText } from '@/functions/functions.ts'
 import { imageSrc } from '@/composables/util'
 const { $gettext } = useGettext()
 
-const { rows, loading, totalCount, result } = usePagedQuery('upcomingActivities', 6, {
-    beginDate: new Date(),
+const { rows, loading, totalCount, result } = usePagedQuery('upcomingActivities', {
+    rows: 6,
+    rowsPerPage: [6, 10],
+    variables: { beginDate: new Date() },
 })
 const activityItems = computed(() => result.value?.activities?.results ?? null)
 

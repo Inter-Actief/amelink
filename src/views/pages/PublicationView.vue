@@ -10,8 +10,9 @@ import { usePagedQuery } from '@/composables/queries'
 import TileCard from '@/components/ui/TileCard.vue'
 
 const type = ref<string | undefined>(undefined)
-const { rows, loading, startOver, result } = usePagedQuery('publicationOverview', 50, {
-    type: type.value,
+const { rows, loading, startOver, result } = usePagedQuery('publicationOverview', {
+    rows: 50,
+    variables: { type: type.value },
 })
 const queryItems = computed(() => result.value?.publications?.results)
 const types = computed(() => result.value?.publicationTypes?.map((p) => p?.typeName) ?? [])

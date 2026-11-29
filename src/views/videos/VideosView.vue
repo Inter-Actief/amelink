@@ -8,7 +8,7 @@ import Pagination from '@/components/ui/Pagination.vue'
 import { usePagedQuery } from '@/composables/queries'
 import TileCard from '@/components/ui/TileCard.vue'
 
-const { rows, loading, result } = usePagedQuery('videos', 20)
+const { rows, loading, result } = usePagedQuery('videos', { rows: 20 })
 const videos = computed(() => result.value?.videos?.results?.filter((c) => !!c) ?? [])
 </script>
 

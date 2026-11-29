@@ -11,7 +11,7 @@ import TileCard from '@/components/ui/TileCard.vue'
 
 // Two rows of the five-across grid: a page of skeletons then matches the page
 // of cards, instead of being twice as tall on the last (short) page.
-const { rows, loading, result } = usePagedQuery('companyCorner', 10)
+const { rows, loading, result } = usePagedQuery('companyCorner', { rows: 10 })
 const companies = computed(() => result.value?.companies?.results?.filter((c) => !!c) ?? [])
 </script>
 
