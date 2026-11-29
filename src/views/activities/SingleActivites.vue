@@ -45,7 +45,7 @@
                      no empty box, the column just ends after the facts. -->
                 <div
                     v-if="queryItem?.imageIcon"
-                    class="overflow-hidden rounded-[var(--border-radius)] bg-[var(--p-page-highlight)]"
+                    class="overflow-hidden rounded bg-[var(--p-page-highlight)]"
                 >
                     <AppImage
                         :src="queryItem.imageIcon"

@@ -215,6 +215,49 @@ below body copy (`text-2xl` is 14.4px). Size text with the tokens from the
 but is unlayered, so resizing a heading element with a utility needs the
 important modifier (`text-card-title!`).
 
+Every size in the app is one of those five tokens. The only things allowed off
+the scale are glyph sizes on icon buttons. Card kickers, dates and type labels
+are `text-meta` **in sentence case**: there is no `uppercase` or
+`tracking-[…]` utility left in `src/`, because a second, smaller, all-caps step
+below `meta` was the main source of the "fonts all over the place" complaint.
+
+`src/styles/variables.css` only holds values something actually reads (content
+width, radius, font family/base size, `--p-spacing`, the two brand colours).
+Colours otherwise come from the PrimeVue preset; a second palette or a second
+spacing scale in that file is a bug, not a convenience.
+
+### Colour and Spacing
+
+Every colour is a `--p-*` semantic token (`--p-page-background` /
+`--p-page-highlight` / `--p-page-tile` / `--p-page-tile-border` /
+`--p-page-logo-plate` surfaces, `--p-content-*` boxes, `--p-text-color` /
+`--p-text-muted-color`, `primary`).
+No surface, border or muted-text colour in `src/` carries a `dark:` variant any
+more: if a spot needs a different colour at night, the token flips. Two
+exceptions survive, both for legibility: the brand accent
+(`text-primary` + `dark:text-[var(--p-primary-300)]`, since the navy is
+unreadable at night) and `TileCard`'s redefinition of `--p-text-muted-color`
+for its own darker tile. That redefinition is the allowed escape hatch — a
+component may re-point a token for its subtree, never a literal
+`text-slate-500`. No fallback hexes in `var()`: the token always exists.
+
+Tailwind `slate`/`white`/`black` are reserved for text and scrims *over
+photographs*: hero scrim, mobile-menu caption, video letterbox.
+
+Spacing is the `0.25rem` scale (`1rem = 9.6px`). Page gutter `px-6 md:px-10`,
+card padding `1rem`, grid gaps `gap-3`/`gap-4`. If you are about to write
+`p-[1.2rem]`, you want a scale step instead. (`--p-spacing: 1.1rem` is the
+rich-text rhythm, not a box padding.)
+
+Rounding is one value, `4px` (`--border-radius`). The Tailwind `rounded-*`
+scale and PrimeVue's `border.radius.*` are both pinned to it, so a call site
+writes `rounded` and nothing else. Square edges are for surfaces glued to a
+parent (header dropdown, table under a section bar, media flush to a compact
+tile); `rounded-full` is only for real circles and pills, never for a square
+icon button. Media inside a 1px border uses
+`rounded-t-[calc(var(--border-radius)-1px)]` so it follows the inner curve.
+If a `rounded-[…]` arbitrary value appears in a diff, the token is missing.
+
 The underline exists once: `.link` in `src/styles/main.css` slides an `::after`
 bar in with `scaleX(0) → scaleX(1)`. Markdown links use `.text a` in
 `fonts.css` (a `background-size` gradient, because inline links must wrap).

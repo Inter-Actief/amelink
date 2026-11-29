@@ -1,7 +1,7 @@
 <template>
     <component :is="wrapperElement" v-bind="wrapperProps" class="group @container block h-full">
         <Card
-            class="relative h-full overflow-hidden border border-slate-300 bg-[var(--p-page-tile)]! text-slate-900! transition-colors dark:border-[var(--p-content-border-color)] dark:text-[var(--p-text-color)]! dark:[--p-text-muted-color:var(--p-surface-200)]"
+            class="relative h-full overflow-hidden border border-[var(--p-page-tile-border)] bg-[var(--p-page-tile)]! text-[var(--p-text-color)]! transition-colors dark:[--p-text-muted-color:var(--p-surface-200)]"
             :style="typeVars"
             :pt="{
                 body: { class: 'flex h-full flex-col p-0' },
@@ -27,12 +27,11 @@
                     class="relative overflow-hidden rounded-t-[calc(var(--border-radius)-1px)]"
                     :class="!isLogo ? compactMediaClasses : ''"
                 >
-                    <!-- Logos are drawn for paper, so the plate stays light in both
-                         themes; a dark plate makes half of them disappear. On dark it
-                         is a muted grey instead of pure white so it stops glaring. -->
+                    <!-- The plate colour is a theme step (`page.logoPlate`), not a
+                         literal: white on light, grey on dark. -->
                     <div
                         v-if="isLogo"
-                        class="flex h-[7.2rem] items-center justify-center bg-white p-[1.2rem] dark:bg-[var(--p-surface-300)]"
+                        class="flex h-[7.2rem] items-center justify-center bg-[var(--p-page-logo-plate)] p-[1.2rem]"
                     >
                         <Skeleton v-if="props.loading" height="100%" class="w-full" />
                         <img
@@ -65,13 +64,13 @@
                 </div>
 
                 <div
-                    class="flex flex-col gap-[0.35rem] px-4 py-[0.9rem]"
+                    class="flex flex-col gap-[0.35rem] px-4 py-4"
                     :class="!isLogo ? compactBodyClasses : ''"
                 >
                     <!-- The loading state enumerates the same rows, in the same order
                          and at the same heights, as the loaded card below. Bar heights
-                         are the rendered line boxes, not the font sizes: a 1.2rem date
-                         sits in a ~1.7rem line box, an excerpt line in ~1.9rem.
+                         are the rendered line boxes, not the font sizes: a 1.4rem date
+                         sits in a ~1.9rem line box, an excerpt line in ~1.9rem.
 
                          An activity tile (hasFacts) has no row up here at all, so it
                          reserves none: its skeleton starts at the title. -->
@@ -80,12 +79,12 @@
                         class="flex flex-row items-center justify-between gap-[0.6rem]"
                     >
                         <Skeleton height="2.3rem" width="10rem" />
-                        <Skeleton v-if="props.label" height="1.7rem" width="5rem" />
+                        <Skeleton v-if="props.label" height="2.1rem" width="5rem" />
                     </div>
 
                     <span
                         v-if="!props.loading && props.kicker && !labelText"
-                        class="text-[1.1rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-[var(--p-text-muted-color)]"
+                        class="tile-kicker text-meta font-medium text-[var(--p-text-muted-color)]"
                         >{{ props.kicker }}</span
                     >
 
@@ -98,7 +97,7 @@
                     <template v-if="hasFacts">
                         <!-- The bars are the rendered line boxes of the real rows, not
                              their font sizes: a title line is ~2.4rem tall, the facts
-                             line 1.6rem, a teaser line 1.95rem. Anything smaller and the
+                             line 1.9rem, a teaser line 1.95rem. Anything smaller and the
                              tile grows the moment the data lands. -->
                         <div v-if="props.loading" class="w-full">
                             <Skeleton height="2.4rem" width="90%" />
@@ -111,11 +110,11 @@
                         >
 
                         <div v-if="props.loading" class="w-full">
-                            <Skeleton height="1.6rem" width="70%" />
+                            <Skeleton height="1.9rem" width="70%" />
                         </div>
                         <div
                             v-else
-                            class="flex flex-row items-center gap-[0.4rem] overflow-hidden text-[1.2rem] leading-[1.35] text-slate-600 dark:text-[var(--p-text-muted-color)]"
+                            class="tile-facts flex flex-row items-center gap-[0.4rem] overflow-hidden text-meta leading-[1.35] text-[var(--p-text-muted-color)]"
                         >
                             <span class="min-w-0 truncate tabular-nums">{{ props.facts }}</span>
                             <template v-if="labelText">
@@ -132,7 +131,7 @@
                         </div>
                         <div
                             v-else-if="props.subtitle || $slots.default"
-                            class="m-0 text-meta leading-[1.4] text-slate-600 dark:text-[var(--p-text-muted-color)] [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
+                            class="m-0 text-meta leading-[1.4] text-[var(--p-text-muted-color)] [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
                         >
                             <slot>{{ props.subtitle }}</slot>
                         </div>
@@ -148,13 +147,13 @@
                         >
                             <span
                                 v-if="props.date"
-                                class="text-[1.2rem] font-medium uppercase tracking-[0.1em] text-slate-500 tabular-nums dark:text-[var(--p-text-muted-color)]"
+                                class="tile-date text-meta font-medium text-[var(--p-text-muted-color)] tabular-nums"
                             >
                                 {{ dateParts.day }} {{ dateParts.monthYear }}
                             </span>
                             <span
                                 v-if="labelText"
-                                class="type-label text-[0.95rem] font-bold uppercase leading-[1.5] tracking-[0.12em]"
+                                class="tile-label type-label text-meta font-semibold leading-[1.5]"
                                 :style="typeVars"
                                 >{{ labelText }}</span
                             >
@@ -173,7 +172,9 @@
                                     v-if="!isLogo"
                                     height="2.3rem"
                                     width="55%"
-                                    :class="props.skeletonTitleLines > 1 ? '' : '@min-[320px]:hidden'"
+                                    :class="
+                                        props.skeletonTitleLines > 1 ? '' : '@min-[320px]:hidden'
+                                    "
                                 />
                             </div>
                             <span
@@ -193,7 +194,7 @@
                         </div>
                         <div
                             v-else-if="props.subtitle || $slots.default"
-                            class="m-0 text-meta leading-[1.4] text-slate-600 dark:text-[var(--p-text-muted-color)] [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
+                            class="m-0 text-meta leading-[1.4] text-[var(--p-text-muted-color)] [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
                         >
                             <slot>{{ props.subtitle }}</slot>
                         </div>
@@ -212,7 +213,7 @@
                     <!-- a plain .link: the sliding underline is the site-wide one -->
                     <span
                         v-else-if="showFooter"
-                        class="link mt-auto inline-flex items-center gap-[0.35rem] pt-2 text-meta font-semibold text-primary dark:text-[var(--p-text-color)]"
+                        class="link mt-auto inline-flex items-center gap-[0.35rem] pt-2 text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
                     >
                         {{ props.actionLabel || $gettext('Read more')
                         }}<ArrowRight class="size-[1.3rem]" />

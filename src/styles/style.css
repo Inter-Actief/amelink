@@ -12,8 +12,19 @@
 /*
  * One radius for every boxed surface. Cards set the reference; the whole
  * Tailwind rounded-* scale points at the same value so `rounded`,
- * `rounded-lg` and friends cannot drift apart. `rounded-full` is still a
- * deliberate pill/circle and is not part of this scale.
+ * `rounded-lg` and friends cannot drift apart.
+ *
+ * How it is written at a call site:
+ *   - `rounded` for any box, tile, input, button or image. Plain `rounded`,
+ *     not `rounded-[var(--border-radius)]`: they compile to the same thing and
+ *     the short form is the one looking for.
+ *   - `rounded-t` / `rounded-tl` / … only where a surface is glued to its
+ *     parent and must stay square on that edge: the dropdown under the header,
+ *     the table under a section bar, the media flush to a compact tile's left.
+ *   - `rounded-t-[calc(var(--border-radius)-1px)]` for media sitting inside a
+ *     1px border, so the image follows the border's inner curve.
+ *   - `rounded-full` only for something that is genuinely a circle or a pill
+ *     (the loading spinner, the slider dots). A square icon button is not.
  *
  * `inline` makes the utilities emit `var(--border-radius)` directly.
  */

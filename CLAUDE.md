@@ -71,7 +71,50 @@ Text sizes come from the semantic tokens in the `@theme` block of
 `src/styles/style.css` (`text-page-title` 25px, `text-section` 21.6px,
 `text-card-title` 18.2px, `text-body` 15.4px, `text-meta` 13.4px). `html` is at
 `60%`, so Tailwind's own `text-*` scale lands below the body size and inverts
-the hierarchy.
+the hierarchy. Nothing else is allowed: card kickers, dates and type labels are
+`text-meta` in sentence case, and no `uppercase`/`tracking-[…]` utility exists
+in `src/` any more. `src/styles/variables.css` keeps only values something
+reads (width, radius, fonts, the two brand colours); all other colours come
+from the PrimeVue preset.
+
+Rounding is `4px` (`--border-radius`) on every boxed surface, and the whole
+Tailwind `rounded-*` scale plus PrimeVue's `border.radius.*` point at it, so
+`rounded` is the only thing a call site needs to say. Square corners exist only
+where a surface is glued to its parent (the header dropdown, a table under a
+section bar); `rounded-full` only for real circles and pills. See the comment
+above `@theme inline` in `src/styles/style.css`.
+
+### Colour comes from the theme, never from Tailwind's palette
+
+Every background, border and text colour in a component is a `--p-*` semantic
+token: `--p-page-background` / `--p-page-highlight` / `--p-page-tile` /
+`--p-page-tile-border` / `--p-page-logo-plate` for surfaces, `--p-content-background` /
+`--p-content-border-color` / `--p-content-hover-background` for content,
+`--p-text-color` / `--p-text-muted-color` for text, and `--p-primary-color`
+(or the `primary` Tailwind alias) for brand.
+
+There are three consequences, all of them rules:
+
+1. **No `dark:` surface or text variants.** A token already flips. Cards,
+   bands, borders and muted text used to carry five `dark:` overrides across
+   `TileCard`, `RecentThings` and `PinnedBadge`; they now read the token. What
+   survives is only the brand-accent step (`text-primary` →
+   `dark:text-[var(--p-primary-300)]`, because the navy is unreadable on a
+   night surface) and `TileCard`'s one local muted-text redefinition.
+2. **No fallback hexes.** `var(--p-text-color, #1e1e1e)` means someone doubted
+   the token exists; it always does. Plain `var(--p-text-color)`.
+3. **A component may redefine a token for its own subtree.** `TileCard` sets
+   `--p-text-muted-color: var(--p-surface-200)` on dark, because its tile is a
+   darker surface and the theme's muted grey is too dim there. That is the
+   escape hatch — not a local `text-slate-500`.
+
+Tailwind's `slate`/`white`/`black` are allowed only *over media*: the hero
+scrim, the mobile-menu caption, the video letterbox, where a theme token would
+be wrong because the thing underneath is a photograph.
+
+Spacing follows the `0.25rem` scale (`1rem = 9.6px` at the 60% root). The page
+gutter is `px-6 md:px-10`, card padding `1rem` (`py-4`), and arbitrary
+`p-[1.2rem]`-style values are not used for box rhythm.
 
 ## Design Work: Show the Thing
 

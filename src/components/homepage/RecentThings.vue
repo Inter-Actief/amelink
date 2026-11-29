@@ -43,7 +43,7 @@
                         class="flex h-[22rem] w-full items-center justify-center overflow-hidden rounded"
                         :class="
                             spotlight.kind === 'publication'
-                                ? 'border border-slate-300 bg-[var(--p-page-highlight)] p-3 dark:border-[var(--p-content-border-color)]'
+                                ? 'border border-[var(--p-page-tile-border)] bg-[var(--p-page-highlight)] p-3'
                                 : ''
                         "
                     >
@@ -67,7 +67,7 @@
                                 v-image-error="'/images/placeholder/book.svg'"
                                 :src="spotlight.thumb"
                                 :alt="spotlight.title"
-                                class="max-h-full max-w-full rounded border border-slate-300 object-contain object-top dark:border-[var(--p-content-border-color)]"
+                                class="max-h-full max-w-full rounded border border-[var(--p-page-tile-border)] object-contain object-top"
                             />
                         </a>
 
@@ -86,7 +86,7 @@
 
                     <div class="flex min-w-0 flex-col gap-1">
                         <span
-                            class="flex items-center gap-1.5 text-meta text-slate-500 dark:text-[var(--p-text-muted-color)]"
+                            class="flex items-center gap-1.5 text-meta text-[var(--p-text-muted-color)]"
                         >
                             <component
                                 :is="iconFor(spotlight.kind)"
@@ -126,7 +126,7 @@
                         <component
                             :is="spotlight.to ? RouterLink : 'a'"
                             v-bind="linkProps(spotlight)"
-                            class="link mt-1.5 inline-flex w-fit items-center gap-[0.35rem] text-meta font-semibold text-primary dark:text-[var(--p-text-color)]"
+                            class="link mt-1.5 inline-flex w-fit items-center gap-[0.35rem] text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
                         >
                             {{ actionLabel(spotlight.kind) }}
                             <ArrowRight class="size-[1.3rem]" aria-hidden="true" />
@@ -135,21 +135,19 @@
                 </div>
 
                 <!-- Queue -->
-                <div
-                    class="flex flex-col border-t border-slate-300 dark:border-[var(--p-content-border-color)]"
-                >
+                <div class="flex flex-col border-t border-[var(--p-page-tile-border)]">
                     <component
                         :is="item.to ? RouterLink : 'a'"
                         v-for="item in queue"
                         :key="item.key"
                         v-bind="linkProps(item)"
                         :aria-label="`${kindLabel(item.kind)}: ${item.title}`"
-                        class="group flex cursor-pointer items-center justify-between gap-2 border-b border-slate-300 py-2 text-inherit no-underline last:border-b-0 dark:border-[var(--p-content-border-color)]"
+                        class="group flex cursor-pointer items-center justify-between gap-2 border-b border-[var(--p-page-tile-border)] py-2 text-inherit no-underline last:border-b-0"
                     >
                         <span class="flex min-w-0 items-center gap-[0.6rem]">
                             <span
                                 :title="kindLabel(item.kind)"
-                                class="inline-flex shrink-0 items-center text-slate-500 dark:text-[var(--p-text-muted-color)]"
+                                class="inline-flex shrink-0 items-center text-[var(--p-text-muted-color)]"
                                 aria-hidden="true"
                             >
                                 <component
@@ -165,7 +163,7 @@
                             </span>
                         </span>
                         <span
-                            class="flex shrink-0 items-center gap-1.5 text-meta tabular-nums text-slate-500 dark:text-[var(--p-text-muted-color)]"
+                            class="flex shrink-0 items-center gap-1.5 text-meta tabular-nums text-[var(--p-text-muted-color)]"
                         >
                             {{ relativeAge(item.date) }}
                             <PinnedBadge v-if="item.pinned" />
@@ -379,9 +377,7 @@ const queue = computed(() => {
  * makes RouterLink drop its own href because the undefined attr wins.
  */
 const linkProps = (entry: Entry) =>
-    entry.to
-        ? { to: entry.to }
-        : { href: entry.href, target: '_blank', rel: 'noopener' }
+    entry.to ? { to: entry.to } : { href: entry.href, target: '_blank', rel: 'noopener' }
 
 const kindLabel = (kind: Kind) =>
     kind === 'news'
