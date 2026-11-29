@@ -144,22 +144,29 @@
                         :key="item.key"
                         v-bind="linkProps(item)"
                         :aria-label="`${kindLabel(item.kind)}: ${item.title}`"
-                        class="group flex cursor-pointer items-baseline justify-between gap-2 border-b border-slate-300 py-2 text-inherit no-underline last:border-b-0 dark:border-[var(--p-content-border-color)]"
+                        class="group flex cursor-pointer items-center justify-between gap-2 border-b border-slate-300 py-2 text-inherit no-underline last:border-b-0 dark:border-[var(--p-content-border-color)]"
                     >
-                        <span
-                            class="line-clamp-1 min-w-0 text-body font-semibold leading-[1.35] group-hover:underline group-hover:underline-offset-2"
-                        >
-                            {{ item.title }}
+                        <span class="flex min-w-0 items-center gap-[0.6rem]">
+                            <span
+                                :title="kindLabel(item.kind)"
+                                class="inline-flex shrink-0 items-center text-slate-500 dark:text-[var(--p-text-muted-color)]"
+                                aria-hidden="true"
+                            >
+                                <component
+                                    :is="iconFor(item.kind)"
+                                    class="size-[1.4rem]"
+                                    :stroke-width="1.8"
+                                />
+                            </span>
+                            <span
+                                class="line-clamp-1 min-w-0 text-body font-semibold leading-[1.35] group-hover:underline group-hover:underline-offset-2"
+                            >
+                                {{ item.title }}
+                            </span>
                         </span>
                         <span
                             class="flex shrink-0 items-center gap-1.5 text-meta tabular-nums text-slate-500 dark:text-[var(--p-text-muted-color)]"
                         >
-                            <component
-                                :is="iconFor(item.kind)"
-                                class="size-[1.4rem] shrink-0"
-                                :stroke-width="1.8"
-                                aria-hidden="true"
-                            />
                             {{ relativeAge(item.date) }}
                             <PinnedBadge v-if="item.pinned" />
                         </span>
@@ -178,7 +185,7 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import SectionCard from '../ui/SectionCard.vue'
 import Skeleton from 'primevue/skeleton'
 import PinnedBadge from '../ui/PinnedBadge.vue'
-import { ArrowRight, FileText, Mailbox, Play } from '@lucide/vue'
+import { ArrowRight, FileText, Megaphone, Play } from '@lucide/vue'
 import type { Component } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { markedText, publicationUrl, relativeAge } from '@/functions/functions'
@@ -391,5 +398,5 @@ const actionLabel = (kind: Kind) =>
           : $gettext('Go to video page')
 
 const iconFor = (kind: Kind): Component =>
-    kind === 'news' ? Mailbox : kind === 'publication' ? FileText : Play
+    kind === 'news' ? Megaphone : kind === 'publication' ? FileText : Play
 </script>
