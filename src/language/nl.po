@@ -52,6 +52,10 @@ msgstr "Kosten"
 msgid "Free"
 msgstr "Gratis"
 
+#: src/components/activities/OverviewActivities.vue:41
+msgid "There are no activities yet."
+msgstr "Er zijn nog geen activiteiten."
+
 #: src/components/activities/PastActivities.vue:84
 #: src/components/activities/PastActivities.vue:85
 msgid "Zoek activiteiten"
@@ -63,13 +67,13 @@ msgstr "Zoekopdracht wissen"
 
 #: src/components/activities/PastActivities.vue:116
 #: src/components/activities/UpcomingActivities.vue:14
-#: src/components/placeholder/PastActivitiesPlaceholder.vue:13
+#: src/components/placeholder/PastActivitiesPlaceholder.vue:16
 msgid "Date"
 msgstr "Datum"
 
 #: src/components/activities/PastActivities.vue:119
 #: src/components/activities/UpcomingActivities.vue:16
-#: src/components/placeholder/PastActivitiesPlaceholder.vue:19
+#: src/components/placeholder/PastActivitiesPlaceholder.vue:24
 msgid "Activity"
 msgstr "Activiteit"
 
@@ -107,6 +111,10 @@ msgstr "Soort"
 #: src/components/activities/UpcomingActivities.vue:46
 msgid "Enroll now!"
 msgstr "Schrijf je nu in!"
+
+#: src/components/activities/UpcomingActivitiesCards.vue:61
+msgid "There are no upcoming activities."
+msgstr "Er zijn geen aankomende activiteiten."
 
 #: src/components/footer/Footer.vue:7
 msgid "footer.text"
@@ -150,7 +158,7 @@ msgid "Activities"
 msgstr "Activiteiten"
 
 #: src/components/footer/Footer.vue:68
-#: src/components/homepage/RecentThings.vue:316
+#: src/components/homepage/RecentThings.vue:388
 #: src/components/news/OverviewNews.vue:2
 msgid "News"
 msgstr "Nieuws"
@@ -196,39 +204,33 @@ msgstr ""
 msgid "Recent items"
 msgstr "Recente items"
 
-#: src/components/homepage/RecentThings.vue:9
-msgid "View all news"
-msgstr "Al het nieuws bekijken"
-
-#: src/components/homepage/RecentThings.vue:83
-#: src/components/homepage/RecentThings.vue:84
-#: src/components/ui/TileCard.vue:20 src/components/ui/TileCard.vue:21
-msgid "Pinned"
-msgstr "Vastgeprikt"
-
-#: src/components/homepage/RecentThings.vue:150
+#: src/components/homepage/RecentThings.vue:177
 msgid "There is nothing new yet."
 msgstr "Er is nog niets nieuws."
 
-#: src/components/homepage/RecentThings.vue:318
+#: src/components/homepage/RecentThings.vue:390
 msgid "Publication"
 msgstr "Publicatie"
 
-#: src/components/homepage/RecentThings.vue:319
+#: src/components/homepage/RecentThings.vue:391
 msgid "Video"
 msgstr "Video"
 
-#: src/components/homepage/RecentThings.vue:323
+#: src/components/homepage/RecentThings.vue:395
 msgid "Read news article"
 msgstr "Lees het nieuwsbericht"
 
-#: src/components/homepage/RecentThings.vue:325
+#: src/components/homepage/RecentThings.vue:397
 msgid "Open publication"
 msgstr "Open de publicatie"
 
-#: src/components/homepage/RecentThings.vue:326
+#: src/components/homepage/RecentThings.vue:398
 msgid "Go to video page"
 msgstr "Ga naar de video"
+
+#: src/components/news/OverviewNews.vue:32
+msgid "There is no news yet."
+msgstr "Er is nog geen nieuws."
 
 #: src/components/photos/PicturesBy.vue:3
 #: src/components/photos/PicturesBy.vue:7
@@ -239,6 +241,11 @@ msgstr ""
 #: src/components/ui/LanguageSwitcher.vue:6
 msgid "Language"
 msgstr ""
+
+#: src/components/ui/PinnedBadge.vue:7 src/components/ui/PinnedBadge.vue:8
+#: src/components/ui/TileCard.vue:19 src/components/ui/TileCard.vue:20
+msgid "Pinned"
+msgstr "Vastgeprikt"
 
 #: src/components/ui/SearchToggle.vue:23
 msgid "Search"
@@ -256,11 +263,11 @@ msgstr ""
 msgid "Use system theme"
 msgstr ""
 
-#: src/components/ui/TileCard.vue:135
+#: src/components/ui/TileCard.vue:217
 msgid "Read more"
 msgstr "Lees meer"
 
-#: src/functions/functions.ts:66
+#: src/functions/functions.ts:79
 msgid "%{weekday} %{month} %{day}%{ordinal} %{year}"
 msgstr "%{weekday} %{day} %{month} %{year}"
 
@@ -318,9 +325,13 @@ msgstr "Commissieleden"
 msgid "This committee does not have a description"
 msgstr "Deze commissie heeft geen beschrijving"
 
-#: src/views/companies/CompaniesView.vue:22
+#: src/views/companies/CompaniesView.vue:24
 msgid "Companies"
 msgstr "Bedrijven"
+
+#: src/views/companies/CompaniesView.vue:52
+msgid "There are no companies yet."
+msgstr "Er zijn nog geen bedrijven."
 
 #: src/views/companies/CompanyView.vue:33
 msgid "We could not find this company."
@@ -347,6 +358,10 @@ msgstr "Informatie"
 msgid "Filter..."
 msgstr ""
 
+#: src/views/pages/PublicationView.vue:76
+msgid "There are no publications yet."
+msgstr "Er zijn nog geen publicaties."
+
 #: src/views/pages/SearchView.vue:3
 msgid "Search Results for:"
 msgstr ""
@@ -354,6 +369,10 @@ msgstr ""
 #: src/views/videos/VideosView.vue:21
 msgid "Videos"
 msgstr ""
+
+#: src/views/videos/VideosView.vue:51
+msgid "There are no videos yet."
+msgstr "Er zijn nog geen video's."
 
 #: src/views/videos/VideoView.vue:33
 msgid "We could not find this video."
@@ -371,6 +390,9 @@ msgstr "Beschrijving"
 msgid "Return to videos"
 msgstr "Terug naar video's"
 
+#~ msgid "View all news"
+#~ msgstr "Al het nieuws bekijken"
+
 #~ msgid "New things"
 #~ msgstr "Nieuw"
 
@@ -380,14 +402,8 @@ msgstr "Terug naar video's"
 #~ msgid "View all"
 #~ msgstr "Bekijk alles"
 
-#~ msgid "There are no publications yet."
-#~ msgstr "Er zijn nog geen publicaties."
-
 #~ msgid "Latest video"
 #~ msgstr "Nieuwste video"
-
-#~ msgid "There are no videos yet."
-#~ msgstr "Er zijn nog geen video's."
 
 #~ msgid "News & Announcements"
 #~ msgstr "Nieuws & Mededelingen"

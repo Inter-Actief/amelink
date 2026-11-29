@@ -37,6 +37,9 @@
             </TileCard>
         </template>
     </div>
+    <p v-if="!loading && !activityItems?.length" class="m-0">
+        {{ $gettext('There are no activities yet.') }}
+    </p>
 </template>
 
 <script setup lang="ts">

@@ -28,7 +28,10 @@
                     />
                 </div>
 
-                <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pb-4">
+                <div
+                    v-else-if="activityItems?.length"
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pb-4"
+                >
                     <TileCard
                         v-for="item in activityItems"
                         :key="item!.id"
@@ -53,6 +56,10 @@
                         ></div>
                     </TileCard>
                 </div>
+
+                <p v-else class="m-0 pb-4">
+                    {{ $gettext('There are no upcoming activities.') }}
+                </p>
             </Transition>
             <Pagination
                 v-if="totalCount || loading"

@@ -47,6 +47,9 @@ const selectedRows = ref(limit.value)
                         />
                     </template>
                 </div>
+                <p v-if="!loading && !videos.length" class="m-0 pb-4">
+                    {{ $gettext('There are no videos yet.') }}
+                </p>
                 <Pagination
                     v-bind="query"
                     :loading="loading"
