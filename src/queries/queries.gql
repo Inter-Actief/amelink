@@ -336,13 +336,14 @@ query Video($videoId: ID!) {
 
 query Homepage($today: DateTime) {
   # Pinned news, shown first on the homepage
-  pinnedNews: newsItems(pinned: true, limit: 2, ordering: "publication_date,desc") {
+  # Several items may be pinned; the newest one takes the spotlight.
+  pinnedNews: newsItems(pinned: true, limit: 4, ordering: "publication_date,desc") {
     totalCount
     results {
       id
       title
       introduction
-      author
+      content
       publicationDate
       pinned
     }
@@ -359,7 +360,7 @@ query Homepage($today: DateTime) {
       id
       title
       introduction
-      author
+      content
       publicationDate
       pinned
     }
@@ -384,6 +385,8 @@ query Homepage($today: DateTime) {
       videoId
       videoType
       title
+      description
+      embedUrl
       thumbnailUrl
       datePublished
     }
