@@ -2,7 +2,7 @@
      the same thing by it: the association wants this one read first. -->
 <template>
     <span
-        class="ml-1 flex shrink-0 items-center border-l border-slate-300 pl-2 text-primary dark:border-[var(--p-content-border-color)] dark:text-[var(--p-primary-300)]"
+        class="ml-1 flex shrink-0 items-center border-l border-[var(--p-page-tile-border)] pl-2 text-primary dark:text-[var(--p-primary-300)]"
         role="img"
         :aria-label="$gettext('Pinned')"
         :title="$gettext('Pinned')"

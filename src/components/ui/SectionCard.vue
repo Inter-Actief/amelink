@@ -23,11 +23,13 @@
                         />
                         <div
                             v-if="props.name && !loading"
-                            class="my-auto min-w-0 font-extrabold text-[clamp(1.45rem,3.8vw,2.25rem)]! leading-tight text-primary-contrast"
+                            class="my-auto min-w-0 text-section! font-extrabold text-primary-contrast"
                         >
                             {{ props.name }}
                         </div>
-                        <div v-if="props.loading" class="h-[2rem] w-[35%] md:h-[2.8rem]">
+                        <!-- One bar height now: the section name is a fixed
+                             2.25rem line at 1.2 (2.7rem), not a viewport clamp. -->
+                        <div v-if="props.loading" class="h-[2.7rem] w-[35%]">
                             <Skeleton height="100%" />
                         </div>
                         <div class="ml-auto flex items-center text-meta text-primary-contrast">

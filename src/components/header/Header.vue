@@ -15,7 +15,7 @@
         <!-- One bar for every screen at md and up; the menu drops into the
              drawer when ten labels plus the actions no longer fit. -->
         <div
-            class="mx-auto hidden h-[64px] w-full max-w-[var(--content-max-width)] items-center gap-3 px-[1.5rem] md:flex md:px-[2.5rem]"
+            class="mx-auto hidden h-[64px] w-full max-w-[var(--content-max-width)] items-center gap-3 px-6 md:flex md:px-10"
         >
             <Logo class="shrink-0 [&_svg]:h-[3.2rem] [&_svg]:w-auto" />
 
@@ -63,7 +63,7 @@
                         </button>
 
                         <div
-                            class="invisible absolute left-0 top-full z-[60] min-w-[22rem] -translate-y-1 overflow-hidden rounded-b border-t-2 border-primary bg-[var(--p-content-background,#fff)] py-2 text-[var(--p-text-color,#1e1e1e)] opacity-0 shadow-xl transition-all duration-200 group-hover:visible! group-hover:translate-y-0 group-hover:opacity-100"
+                            class="invisible absolute left-0 top-full z-[60] min-w-[22rem] -translate-y-1 overflow-hidden rounded-b border-t-2 border-primary bg-[var(--p-content-background)] py-2 text-[var(--p-text-color)] opacity-0 shadow-xl transition-all duration-200 group-hover:visible! group-hover:translate-y-0 group-hover:opacity-100"
                             :class="[
                                 openMenu === item.labelKey
                                     ? 'visible! translate-y-0 opacity-100'
@@ -77,7 +77,7 @@
                                 <RouterLink
                                     v-if="child.route"
                                     :to="child.route"
-                                    class="block break-inside-avoid px-[1.2rem] py-2 text-[1.4rem] text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
+                                    class="block break-inside-avoid px-5 py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
                                     @click="closeMenu"
                                 >
                                     {{ $gettext(child.labelKey) }}
@@ -87,7 +87,7 @@
                                     :href="child.url"
                                     target="_blank"
                                     rel="noopener"
-                                    class="block break-inside-avoid px-[1.2rem] py-2 text-[1.4rem] text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
+                                    class="block break-inside-avoid px-5 py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
                                     @click="closeMenu"
                                 >
                                     {{ $gettext(child.labelKey) }}
@@ -128,9 +128,7 @@
         </div>
 
         <!-- Phone: logo and hamburger, then the two actions -->
-        <div
-            class="flex flex-row items-center gap-3 px-[1.5rem] pb-2 pt-3 md:hidden md:px-[2.5rem]"
-        >
+        <div class="flex flex-row items-center gap-3 px-6 pb-2 pt-3 md:hidden md:px-10">
             <Logo class="flex-1 [&_svg]:h-[3.2rem] [&_svg]:w-auto" />
             <button
                 type="button"
@@ -142,7 +140,7 @@
             </button>
         </div>
 
-        <div class="flex flex-row gap-2 px-[1.5rem] pb-3 md:hidden md:px-[2.5rem]">
+        <div class="flex flex-row gap-2 px-6 pb-3 md:hidden md:px-10">
             <Button
                 as="a"
                 :label="$gettext('Become a member')"
@@ -252,7 +250,7 @@ function isActive(item: MenuItem) {
  *  attribute. The resting pair therefore wins and the active state never shows.
  *  Keep those three properties in the variants below and nowhere else. */
 const navLinkShared =
-    'relative flex h-full items-center gap-[0.3rem] whitespace-nowrap px-[clamp(0.3rem,0.35vw,0.45rem)] pt-[0.85rem] text-[clamp(1.25rem,0.9vw,1.35rem)] transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[0.3rem] after:origin-left after:bg-current after:transition-transform after:duration-200 hover:text-white hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current'
+    'relative flex h-full items-center gap-1 whitespace-nowrap px-[clamp(0.3rem,0.35vw,0.45rem)] pt-3 text-meta transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[0.3rem] after:origin-left after:bg-current after:transition-transform after:duration-200 hover:text-white hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current'
 
 const navLinkResting = 'font-medium text-white/90 after:scale-x-0'
 const navLinkCurrent = 'font-bold text-white after:scale-x-100'

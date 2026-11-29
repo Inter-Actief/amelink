@@ -1,7 +1,7 @@
 <template>
     <button
         type="button"
-        class="cursor-pointer border-0 bg-transparent p-0 [&_img]:block [&_img]:h-auto [&_img]:w-[1.8rem] [&_img]:rounded-[var(--border-radius)]"
+        class="cursor-pointer border-0 bg-transparent p-0 [&_img]:block [&_img]:h-auto [&_img]:w-[1.8rem] [&_img]:rounded"
         :aria-label="`${$gettext('Language')}: ${currentLanguage}`"
         :title="`${$gettext('Language')}: ${currentLanguage}`"
         @click="cycleLanguage"

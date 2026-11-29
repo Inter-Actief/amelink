@@ -12,8 +12,19 @@
 /*
  * One radius for every boxed surface. Cards set the reference; the whole
  * Tailwind rounded-* scale points at the same value so `rounded`,
- * `rounded-lg` and friends cannot drift apart. `rounded-full` is still a
- * deliberate pill/circle and is not part of this scale.
+ * `rounded-lg` and friends cannot drift apart.
+ *
+ * How it is written at a call site:
+ *   - `rounded` for any box, tile, input, button or image. Plain `rounded`,
+ *     not `rounded-[var(--border-radius)]`: they compile to the same thing and
+ *     the short form is the one looking for.
+ *   - `rounded-t` / `rounded-tl` / … only where a surface is glued to its
+ *     parent and must stay square on that edge: the dropdown under the header,
+ *     the table under a section bar, the media flush to a compact tile's left.
+ *   - `rounded-t-[calc(var(--border-radius)-1px)]` for media sitting inside a
+ *     1px border, so the image follows the border's inner curve.
+ *   - `rounded-full` only for something that is genuinely a circle or a pill
+ *     (the loading spinner, the slider dots). A square icon button is not.
  *
  * `inline` makes the utilities emit `var(--border-radius)` directly.
  */
@@ -63,15 +74,15 @@
  * one place.
  */
 @utility header-icon {
-  @apply size-[3.2rem] cursor-pointer place-items-center rounded-[var(--border-radius)] border-0 bg-transparent p-0 text-inherit transition-colors duration-150 hover:bg-white/15 [&_svg]:size-[1.8rem];
+  @apply size-[3.2rem] cursor-pointer place-items-center rounded border-0 bg-transparent p-0 text-inherit transition-colors duration-150 hover:bg-white/15 [&_svg]:size-[1.8rem];
 }
 
 @utility menu-icon {
-  @apply grid size-[3.2rem] cursor-pointer place-items-center rounded-[var(--border-radius)] border-0 bg-transparent p-0 text-primary transition-colors duration-150 hover:bg-primary/[0.07] [&_svg]:size-[1.8rem];
+  @apply grid size-[3.2rem] cursor-pointer place-items-center rounded border-0 bg-transparent p-0 text-primary transition-colors duration-150 hover:bg-primary/[0.07] [&_svg]:size-[1.8rem];
 }
 
 @utility header-action {
-  @apply border border-white/45 bg-transparent px-[1.1rem] py-[0.55rem] text-[1.4rem] font-medium text-inherit shadow-none transition-colors duration-150 hover:border-white/70 hover:bg-white/15;
+  @apply border border-white/45 bg-transparent px-4 py-2 text-meta font-medium text-inherit shadow-none transition-colors duration-150 hover:border-white/70 hover:bg-white/15;
 }
 
 @utility header-cta {
