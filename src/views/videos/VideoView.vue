@@ -54,8 +54,8 @@ watch(
                     <template #info> </template>
                     <template #content>
                         <div v-html="body" class="text"></div>
-                        <div class="text-meta pt-2">
-                            {{ formattedData(result?.video?.datePublished) }}
+                        <div v-if="result?.video?.datePublished" class="text-meta pt-2">
+                            {{ formattedData(result.video.datePublished) }}
                         </div>
                         <RouterLink class="link flex flex-row mt-2" :to="{ name: 'videos' }">
                             <ArrowLeft />
