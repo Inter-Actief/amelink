@@ -19,7 +19,6 @@ declare module 'vue' {
     HomepageSlider: typeof import('./src/components/homepage/HomepageSlider.vue')['default']
     ImageFade: typeof import('./src/components/ui/ImageFade.vue')['default']
     InformationActivites: typeof import('./src/components/activities/InformationActivites.vue')['default']
-    InputText: typeof import('primevue/inputtext')['default']
     LanguageSwitcher: typeof import('./src/components/ui/LanguageSwitcher.vue')['default']
     Logo: typeof import('./src/components/ui/Logo.vue')['default']
     LogoSlider: typeof import('./src/components/logos/LogoSlider.vue')['default']
