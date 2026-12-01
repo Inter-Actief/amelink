@@ -6,6 +6,7 @@ import { computed, ref, watch } from 'vue'
 import { formattedData, markedText } from '@/functions/functions'
 import { ArrowLeft } from '@lucide/vue'
 import SectionCard from '@/components/ui/SectionCard.vue'
+import { Spinner } from '@/components/ui/shadcn/spinner'
 
 const { $gettext } = useGettext()
 const props = defineProps({
@@ -28,7 +29,7 @@ watch(
 
 <template>
     <Content>
-        <ProgressSpinner v-if="loading" />
+        <Spinner v-if="loading" class="size-[5rem] text-primary" :label="$gettext('Loading')" />
         <div v-if="!loading && !result">
             <h2>{{ $gettext('We could not find this video.') }}</h2>
             <RouterLink :to="{ name: 'videos' }" class="link flex flex-row">

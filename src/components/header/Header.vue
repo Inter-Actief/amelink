@@ -6,7 +6,7 @@
         ten labels plus the actions need roughly the full content width.
     -->
     <header
-        class="sticky top-0 z-40 text-primary-contrast"
+        class="sticky top-0 z-40 text-primary-foreground"
         :class="{
             'bg-primary': mode != 'staging',
             'bg-hazard-staging': mode == 'staging',
@@ -63,7 +63,7 @@
                         </button>
 
                         <div
-                            class="invisible absolute left-0 top-full z-[60] min-w-[22rem] -translate-y-1 overflow-hidden rounded-b border-t-2 border-primary bg-[var(--p-content-background)] py-2 text-[var(--p-text-color)] opacity-0 shadow-xl transition-all duration-200 group-hover:visible! group-hover:translate-y-0 group-hover:opacity-100"
+                            class="invisible absolute left-0 top-full z-[60] min-w-[22rem] -translate-y-1 overflow-hidden rounded-b border-t-2 border-primary bg-popover py-2 text-popover-foreground opacity-0 shadow-xl transition-all duration-200 group-hover:visible! group-hover:translate-y-0 group-hover:opacity-100"
                             :class="[
                                 openMenu === item.labelKey
                                     ? 'visible! translate-y-0 opacity-100'
@@ -109,10 +109,12 @@
                 </a>
                 <Button
                     as="a"
-                    :label="$gettext('Become a member')"
-                    class="header-action header-cta"
+                    variant="ghost"
+                    class="h-auto border border-white bg-white px-4 py-2 text-meta! font-bold text-primary shadow-none hover:bg-white/85 hover:text-primary"
                     href="https://www.inter-actief.utwente.nl/oidc/authenticate/"
-                />
+                >
+                    {{ $gettext('Become a member') }}
+                </Button>
                 <UserButton />
                 <LanguageSwitcher class="header-icon hidden min-[1280px]:grid" />
                 <ThemeSwitcher class="header-icon hidden min-[1280px]:grid" />
@@ -143,11 +145,13 @@
         <div class="flex flex-row gap-2 px-6 pb-3 md:hidden md:px-10">
             <Button
                 as="a"
-                :label="$gettext('Become a member')"
-                class="header-action header-cta min-w-0 flex-1"
+                variant="ghost"
+                class="h-auto min-w-0 flex-1 border border-white bg-white px-4 py-2 text-meta! font-bold text-primary shadow-none hover:bg-white/85 hover:text-primary"
                 href="https://www.inter-actief.utwente.nl/oidc/authenticate/"
-            />
-            <div class="flex min-w-0 flex-1 [&_.p-button]:w-full">
+            >
+                {{ $gettext('Become a member') }}
+            </Button>
+            <div class="flex min-w-0 flex-1 [&_[data-slot=button]]:w-full">
                 <UserButton />
             </div>
         </div>
@@ -158,7 +162,7 @@
 
 <script setup lang="ts">
 import Logo from '@/components/ui/Logo.vue'
-import Button from 'primevue/button'
+import { Button } from '@/components/ui/shadcn/button'
 import { useGettext } from 'vue3-gettext'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'

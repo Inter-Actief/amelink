@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable'
-import Column from 'primevue/column'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { formattedDataShort } from '@/functions/functions.ts'
 import { useGettext } from 'vue3-gettext'
 import { Camera, Search, X } from '@lucide/vue'
 import { useQuery } from '@/composables/queries'
 import PastActivitiesPlaceholder from '../placeholder/PastActivitiesPlaceholder.vue'
+import Pagination from '../ui/Pagination.vue'
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/shadcn/table'
 
 const { $gettext } = useGettext()
 const limit = ref(20)
@@ -19,7 +26,6 @@ const query = useQuery('pastActivities', {
 const { result, refetch, loading } = query
 const count = computed(() => result.value?.activities?.totalCount)
 
-const first = ref(0) // first record index
 const loadCounter = ref(0)
 
 query.onResult(() => {
@@ -42,7 +48,6 @@ let debounce: ReturnType<typeof setTimeout> | undefined
 watch(searchQuery, (value) => {
     clearTimeout(debounce)
     debounce = setTimeout(async () => {
-        first.value = 0
         await refetch({
             limit: limit.value,
             offset: 0,
@@ -54,15 +59,13 @@ watch(searchQuery, (value) => {
 
 onBeforeUnmount(() => clearTimeout(debounce))
 
-const onPage = async (event: DataTablePageEvent) => {
-    first.value = event.first
-    await refetch({
-        limit: event.rows,
-        offset: event.first,
+/** The table is server-paginated, so a page request carries the filter with it. */
+const fetchPage = (params: { limit: number; offset: number }) =>
+    refetch({
+        ...params,
         endDate: new Date(),
         search: searchQuery.value.trim(),
     })
-}
 </script>
 
 <template>
@@ -71,10 +74,10 @@ const onPage = async (event: DataTablePageEvent) => {
          filled background and by the magnifier turning primary. -->
     <div
         role="search"
-        class="group flex items-center gap-2 bg-[var(--p-content-background)] px-4 transition-colors focus-within:bg-[var(--p-form-field-filled-focus-background)]"
+        class="group flex items-center gap-2 bg-card px-4 transition-colors focus-within:bg-field-focus"
     >
         <Search
-            class="size-7 shrink-0 text-[var(--p-text-muted-color)] transition-colors group-focus-within:text-primary"
+            class="size-7 shrink-0 text-muted-foreground transition-colors group-focus-within:text-primary"
             aria-hidden="true"
         />
         <input
@@ -83,63 +86,75 @@ const onPage = async (event: DataTablePageEvent) => {
             autocomplete="off"
             :aria-label="$gettext('Zoek activiteiten')"
             :placeholder="$gettext('Zoek activiteiten')"
-            class="w-full min-w-0 bg-transparent py-2.5 text-body text-[var(--p-text-color)] outline-none placeholder:text-[var(--p-text-muted-color)]"
+            class="w-full min-w-0 bg-transparent py-2.5 text-body text-foreground outline-none placeholder:text-muted-foreground"
         />
         <button
             v-if="searchQuery"
             type="button"
             :aria-label="$gettext('Clear search')"
-            class="grid size-9 shrink-0 place-items-center rounded text-[var(--p-text-muted-color)] transition-colors hover:bg-[var(--p-content-hover-background)] hover:text-[var(--p-text-color)]"
+            class="grid size-9 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             @click="searchQuery = ''"
         >
             <X class="size-6" aria-hidden="true" />
         </button>
     </div>
 
-    <!-- Past activites placeholder only show on first load, changing pagination activates dataTable loading -->
+    <!-- Past activites placeholder only show on first load, changing pagination activates the table's own loading state -->
     <PastActivitiesPlaceholder v-if="loading && !queryItems" />
-    <!-- v-model:filters="filters"  -->
-    <DataTable
-        filterDisplay="menu"
-        :loading="loading"
-        size="large"
-        stripedRows
-        v-if="queryItems"
-        :value="queryItems"
-        paginator
-        :rows="limit"
-        :totalRecords="count!"
-        lazy
-        @page="onPage"
-        :rowsPerPageOptions="[10, 20, 30, 50, 100]"
-    >
-        <Column field="startDate" :header="$gettext('Date')" style="width: 15%" class="font-mono">
-        </Column>
-
-        <Column field="summary" :header="$gettext('Activity')">
-            <template #body="props">
-                <RouterLink :to="{ name: 'singleactivities', params: { id: props.data.id } }">
-                    <span class="link">{{ props.data.summary }}</span>
-                </RouterLink>
-            </template>
-        </Column>
-
-        <Column field="hasPhotos" style="width: 10%">
-            <template #header>
-                <Camera />
-            </template>
-
-            <template #body="props">
-                <div v-if="props.data.hasPhotos">
-                    <RouterLink
-                        :to="{ name: 'singleactivitiesphotos', params: { id: props.data.id } }"
+    <template v-else-if="queryItems">
+        <Table>
+            <TableHeader>
+                <TableRow class="border-0 bg-primary hover:bg-primary">
+                    <TableHead
+                        class="w-[15%] px-4 py-2 text-meta font-bold text-primary-foreground"
                     >
-                        <span class="link">{{ $gettext('Photos') }}</span>
-                    </RouterLink>
-                </div>
-            </template>
-        </Column>
-    </DataTable>
+                        {{ $gettext('Date') }}
+                    </TableHead>
+                    <TableHead class="px-4 py-2 text-meta font-bold text-primary-foreground">
+                        {{ $gettext('Activity') }}
+                    </TableHead>
+                    <TableHead class="w-[10%] px-4 py-2 text-primary-foreground">
+                        <Camera aria-hidden="true" />
+                        <span class="sr-only">{{ $gettext('Photos') }}</span>
+                    </TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                <TableRow
+                    v-for="row in queryItems"
+                    :key="row.id"
+                    class="border-0 odd:bg-page-highlight hover:bg-accent"
+                >
+                    <TableCell class="px-4 py-2 whitespace-normal font-mono text-meta tabular-nums">
+                        {{ row.startDate }}
+                    </TableCell>
+                    <TableCell class="px-4 py-2 whitespace-normal">
+                        <RouterLink :to="{ name: 'singleactivities', params: { id: row.id } }">
+                            <span class="link">{{ row.summary }}</span>
+                        </RouterLink>
+                    </TableCell>
+                    <TableCell class="px-4 py-2 whitespace-normal">
+                        <div v-if="row.hasPhotos">
+                            <RouterLink
+                                :to="{ name: 'singleactivitiesphotos', params: { id: row.id } }"
+                            >
+                                <span class="link">{{ $gettext('Photos') }}</span>
+                            </RouterLink>
+                        </div>
+                    </TableCell>
+                </TableRow>
+            </TableBody>
+        </Table>
+
+        <Pagination
+            :key="searchQuery"
+            :loading="loading"
+            :limit="limit"
+            :total-count="count ?? 0"
+            :rows-per-page="[10, 20, 30, 50, 100]"
+            :refetch="fetchPage"
+        />
+    </template>
 </template>
 
 <style scoped>

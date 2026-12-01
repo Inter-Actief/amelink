@@ -1,16 +1,13 @@
-import type { ToastServiceMethods } from 'primevue/toastservice'
+import { toast } from 'vue-sonner'
 
-let toast: ToastServiceMethods | null = null
-
-export function registerToast(service: ToastServiceMethods) {
-    toast = service
-}
-
+/**
+ * Errors are raised from places that are not components (the Apollo error link,
+ * the global error handler), so they cannot call a composable. The toaster is
+ * mounted once in `App.vue`; `vue-sonner`'s `toast` is that same global handle.
+ */
 export function showError(message: string) {
-    toast?.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: message,
-        life: 5000,
+    toast.error('Error', {
+        description: message,
+        duration: 5000,
     })
 }

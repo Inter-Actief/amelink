@@ -5,8 +5,6 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import graphqlLoader from 'vite-plugin-graphql-loader'
 import tailwindcss from '@tailwindcss/vite'
-import Components from 'unplugin-vue-components/vite'
-import { PrimeVueResolver } from '@primevue/auto-import-resolver'
 import EnvRuntime from 'vite-plugin-env-runtime'
 import { visualizer } from 'rollup-plugin-visualizer'
 
@@ -23,9 +21,6 @@ export default defineConfig({
         vueDevTools(),
         graphqlLoader(),
         tailwindcss(),
-        Components({
-            resolvers: [PrimeVueResolver()],
-        }),
         //visualizer(), // Uncomment to view information about build bundle
     ],
     resolve: {
@@ -55,31 +50,23 @@ export default defineConfig({
                     // @sentry-internal/replay, feedback, browser-utils, …
                     if (id.includes('@sentry') || id.includes('sentry-internal')) return 'sentry'
 
-                    // ── PrimeVue UI library (split into 3 layers) ──────────
-                    // 1. Theme/design-token engine — loaded once, cached long
-                    //    @primeuix/styled, @primeuix/themes, @primeuix/styles
+                    // ── shadcn/ui primitives (reka-ui + the hooks they use) ──
+                    // One chunk: every primitive shares reka-ui, so splitting it
+                    // further only adds requests. tailwind-merge rides along: it
+                    // is only reachable through a primitive's `cn`.
                     if (
-                        id.includes('@primeuix/styled') ||
-                        id.includes('@primeuix/themes') ||
-                        id.includes('@primeuix/styles')
+                        id.includes('reka-ui') ||
+                        id.includes('@vueuse/') ||
+                        id.includes('tailwind-merge')
                     )
-                        return 'primevue-theme'
+                        return 'shadcn'
 
-                    // 2. Runtime core — @primevue/core, @primevue/icons,
-                    //    @primevue/metadata, @primeuix/utils, @primeuix/forms
-                    if (
-                        id.includes('@primevue/core') ||
-                        id.includes('@primevue/icons') ||
-                        id.includes('@primevue/metadata') ||
-                        id.includes('@primevue/forms') ||
-                        id.includes('@primeuix/utils') ||
-                        id.includes('@primeuix/forms')
-                    )
-                        return 'primevue-core'
+                    // Icons (lucide) — every primitive's chevrons and checks.
+                    if (id.includes('@lucide/')) return 'icons'
 
-                    // 3. Component implementations — the bulk of primevue
-                    if (id.includes('/primevue/') || id.includes('@primevue/'))
-                        return 'primevue-components'
+                    // Toast + carousel runtimes.
+                    if (id.includes('vue-sonner') || id.includes('embla-carousel'))
+                        return 'ui-runtime'
 
                     // ── Apollo + GraphQL runtime ────────────────────────────
                     // @apollo/client, @vue/apollo-composable,
@@ -112,9 +99,6 @@ export default defineConfig({
 
                     // ── OIDC / authentication ───────────────────────────────
                     if (id.includes('oidc-client-ts') || id.includes('jwt-decode')) return 'oidc'
-
-                    // ── Lucide icons ────────────────────────────────────────
-                    if (id.includes('@lucide/')) return 'icons'
 
                     // ── Date utilities ──────────────────────────────────────
                     if (id.includes('date-fns')) return 'date-fns'

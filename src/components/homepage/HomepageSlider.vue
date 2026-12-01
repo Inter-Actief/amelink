@@ -1,79 +1,122 @@
 <template>
-    <Galleria
-        :value="queryResults"
-        showItemNavigators
-        @update:activeIndex="resetAnimation()"
-        :showThumbnails="false"
-        autoPlay
-        circular
-        :transitionInterval="7000"
-    >
-        <template #item="slotProps" :circular="true">
-            <div
-                class="relative flex h-[24rem] min-w-full items-end justify-center overflow-hidden md:h-[28rem] lg:h-[32rem]"
+    <Carousel class="w-full" :opts="{ loop: true }" :plugins="[autoplay]" @init-api="onApi">
+        <CarouselContent class="ml-0">
+            <CarouselItem
+                v-for="(item, index) in queryResults"
+                :key="index"
+                class="basis-full pl-0"
             >
-                <img
-                    ref="gallery-image"
-                    class="h-full w-full animate-[panUp_7s_ease-in-out_infinite_alternate] object-cover object-bottom"
-                    v-image-error
-                    :alt="slotProps.item.summary ?? ''"
-                    :src="imageSrc(randomItem(slotProps.item.photos).thumbLarge)"
-                />
-            </div>
-        </template>
-        <template #caption="slotProps">
-            <RouterLink
-                :to="{ name: 'singleactivitiesphotos', params: { id: slotProps.item.id! } }"
-            >
-                <div class="mb-1 px-3 text-section font-bold">{{ slotProps.item.summary }}</div>
-                <p class="px-3 text-meta text-white">{{ formattedData(slotProps.item.begin) }}</p>
-            </RouterLink>
-        </template>
-    </Galleria>
+                <div
+                    class="relative flex h-[24rem] w-full items-end justify-center overflow-hidden md:h-[28rem] lg:h-[32rem]"
+                >
+                    <img
+                        class="h-full w-full animate-[panUp_7s_ease-in-out_infinite_alternate] object-cover object-bottom"
+                        v-image-error
+                        :alt="item.summary ?? ''"
+                        :src="imageSrc(randomItem(item.photos)?.thumbLarge)"
+                    />
+                    <!-- The caption sits on the photograph, on its own scrim:
+                         every colour here is over media, so it is not a theme
+                         surface. -->
+                    <RouterLink
+                        class="absolute bottom-0 left-0 w-full bg-black/50 pb-2 pt-1 text-inherit no-underline"
+                        :to="{ name: 'singleactivitiesphotos', params: { id: item.id! } }"
+                    >
+                        <div class="mb-1 px-3 text-section font-bold text-white">
+                            {{ item.summary }}
+                        </div>
+                        <p class="px-3 text-meta text-white">{{ formattedData(item.begin) }}</p>
+                    </RouterLink>
+                </div>
+            </CarouselItem>
+        </CarouselContent>
+
+        <CarouselPrevious
+            class="left-4 size-[4rem] border-0 bg-primary text-primary-foreground hover:bg-primary-600 hover:text-primary-foreground dark:bg-primary dark:hover:bg-primary-600"
+        />
+        <CarouselNext
+            class="right-4 size-[4rem] border-0 bg-primary text-primary-foreground hover:bg-primary-600 hover:text-primary-foreground dark:bg-primary dark:hover:bg-primary-600"
+        />
+    </Carousel>
 </template>
 
 <script setup lang="ts">
-import Galleria from 'primevue/galleria'
 import { RouterLink } from 'vue-router'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref } from 'vue'
+import Autoplay from 'embla-carousel-autoplay'
 import { formattedData } from '@/functions/functions.ts'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
 import { useQuery } from '@/composables/queries'
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselPrevious,
+} from '@/components/ui/shadcn/carousel'
+import type { UnwrapRefCarouselApi } from '@/components/ui/shadcn/carousel/interface'
+
+/** The hero needs four fields; the placeholder slide needs the same shape. */
+type SliderActivity = {
+    id?: string | number | null
+    summary?: string | null
+    begin?: string | null
+    photos: Array<{ thumbLarge?: string | null } | null>
+}
 
 const limit = ref(50)
-const imageRef = useTemplateRef('gallery-image')
 
 // TODO: Actually filter on activities with pictures
 const { result } = useQuery('homepageSlider', { limit: limit.value, beginDate: new Date() })
-function resetAnimation() {
-    if (imageRef.value) {
-        imageRef.value.style.animation = 'none'
-        imageRef.value.offsetHeight
-        imageRef.value.style.animation = ''
-    }
+
+/**
+ * Every slide has its own hero image, so the slow pan has to start again when a
+ * slide becomes the visible one rather than run on a timer of its own.
+ */
+function onApi(api: UnwrapRefCarouselApi | undefined) {
+    api?.on('select', () => {
+        const image = api.slideNodes()[api.selectedScrollSnap()]?.querySelector('img')
+
+        if (!image) {
+            return
+        }
+
+        image.style.animation = 'none'
+        void image.offsetHeight
+        image.style.animation = ''
+    })
 }
 
-const queryResults = computed(() => {
-    return (
-        result.value?.activities?.results.filter((x) => (x?.photos ?? []).length > 0) ?? [
-            {
-                id: 0,
-                description: 'Loading...',
-                summary: 'Loading...',
-                begin: new Date().toISOString(),
-                photos: [
-                    {
-                        thumbLarge: null,
-                    },
-                ],
-            },
-        ]
-    )
+const queryResults = computed<SliderActivity[]>(() => {
+    const items =
+        result.value?.activities?.results
+            .filter((activity) => (activity?.photos ?? []).length > 0)
+            .map((activity) => ({
+                id: activity!.id,
+                summary: activity!.summary,
+                begin: activity!.begin,
+                photos: activity!.photos ?? [],
+            })) ?? []
+
+    // The hero reserves its box while the query runs, so the page does not
+    // jump by its height when the photographs arrive.
+    return items.length
+        ? items
+        : [
+              {
+                  id: 0,
+                  summary: 'Loading...',
+                  begin: new Date().toISOString(),
+                  photos: [{ thumbLarge: null }],
+              },
+          ]
 })
 
-const randomItem = (items: Array<any>) => {
+const autoplay = Autoplay({ delay: 7000, stopOnInteraction: false })
+
+const randomItem = (items: SliderActivity['photos']) => {
     return items[Math.floor(Math.random() * items.length)]
 }
 

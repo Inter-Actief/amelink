@@ -1,0 +1,159 @@
+/*
+ * The single source of colour and surface for the whole app.
+ *
+ * Two layers, and only two:
+ *
+ *   1. `--surface-*` are the raw steps of one neutral ramp (slate on light,
+ *      zinc on dark) plus `--brand-*`, the association's navy. Values live
+ *      below and nowhere else.
+ *   2. The semantic names above them are what components read: `--background`,
+ *      `--foreground`, `--muted-foreground`, `--border`, … — the shadcn/ui
+ *      token set, so the shadcn components in `src/components/ui/shadcn` are
+ *      driven by the same values as our own tiles, tables and bars.
+ *
+ * Because a semantic token resolves to the light or the dark step, `src/`
+ * needs no `dark:` colour variants: `text-muted-foreground` flips by itself.
+ * `style.css` maps each of these onto a Tailwind colour, so the utility is the
+ * only thing a call site says (`bg-page-tile`, never `bg-[var(--page-tile)]`).
+ *
+ * `page-*` is the one group that is ours rather than shadcn's: the layers a
+ * page is built from (the highlight band, the tile on top of it, the tile's
+ * edge, the plate behind a logo).
+ */
+:root {
+  /* Neutral ramp — slate, the step PrimeVue's preset used on light. */
+  --surface-0: #ffffff;
+  --surface-50: #f8fafc;
+  --surface-100: #f1f5f9;
+  --surface-200: #e2e8f0;
+  --surface-300: #cbd5e1;
+  --surface-400: #94a3b8;
+  --surface-500: #64748b;
+  --surface-600: #475569;
+  --surface-700: #334155;
+  --surface-800: #1e293b;
+  --surface-900: #0f172a;
+  --surface-950: #020617;
+
+  /* The association's navy, 500 being the mark itself. */
+  --brand-50: #f4f6f9;
+  --brand-100: #c9d2e3;
+  --brand-200: #9eaecd;
+  --brand-300: #738ab6;
+  --brand-400: #4866a0;
+  --brand-500: #1d428a;
+  --brand-600: #193875;
+  --brand-700: #142e61;
+  --brand-800: #10244c;
+  --brand-900: #0c1a37;
+  --brand-950: #071123;
+
+  --background: var(--surface-0);
+  --foreground: var(--surface-700);
+
+  --card: var(--surface-0);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-0);
+  --popover-foreground: var(--foreground);
+
+  /* Brand. `primary-foreground` is the ink that sits on a navy surface. */
+  --primary: var(--brand-500);
+  --primary-foreground: #fafafa;
+
+  /* The secondary surface is the white plate the header's actions sit on. */
+  --secondary: #fafafa;
+  --secondary-foreground: var(--primary);
+
+  --muted: var(--surface-100);
+  --muted-foreground: var(--surface-500);
+
+  /* Hover/focus wash for menus, list options and ghost buttons. Its ink is
+       the preset's own link-hover blue, so a menu item still lights up the way
+       it did under PrimeVue. */
+  --accent: var(--surface-100);
+  --accent-foreground: #43c7ff;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #fafafa;
+
+  --border: var(--surface-200);
+  --input: var(--surface-300);
+  --ring: var(--primary);
+
+  /* Form fields: the surface an input is drawn on, and the faint wash it
+       takes while focused. */
+  --field: var(--surface-0);
+  --field-focus: var(--surface-50);
+
+  /* The bar that stands in for text while it loads. Two surfaces take their
+       own step: a tile, and the navy section bar, where a grey bar would sink
+       into the blue. Both are overridden by the container that hosts them
+       (`--skeleton: var(--skeleton-tile)` on TileCard), so a nested Skeleton
+       follows its surface without knowing about it. */
+  --skeleton: var(--surface-200);
+  --skeleton-tile: var(--surface-200);
+  --skeleton-primary: color-mix(in oklab, var(--surface-0) 30%, var(--primary));
+
+  /* Page layers. On light a tile is white on a barely-tinted band. */
+  --page-highlight: #1d428a0d;
+  --page-tile: var(--surface-0);
+  --page-tile-border: var(--surface-300);
+  --page-logo-plate: var(--surface-0);
+}
+
+.dark {
+  /* Neutral ramp — zinc, so the page reads cooler than the navy tiles. */
+  --surface-0: #ffffff;
+  --surface-50: #fafafa;
+  --surface-100: #f4f4f5;
+  --surface-200: #e4e4e7;
+  --surface-300: #d4d4d8;
+  --surface-400: #a1a1aa;
+  --surface-500: #71717a;
+  --surface-600: #52525b;
+  --surface-700: #3f3f46;
+  --surface-800: #27272a;
+  --surface-900: #18181b;
+  --surface-950: #09090b;
+
+  --background: var(--surface-900);
+  --foreground: var(--surface-0);
+
+  --card: var(--surface-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-900);
+  --popover-foreground: var(--foreground);
+
+  --secondary: #fafafa;
+  --secondary-foreground: var(--primary);
+
+  --muted: var(--surface-800);
+  --muted-foreground: var(--surface-400);
+
+  --accent: var(--surface-800);
+  --accent-foreground: #43c7ff;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: var(--surface-700);
+  --input: var(--surface-600);
+
+  --field: var(--surface-950);
+  --field-focus: var(--surface-800);
+
+  /* A step lighter than the card it sits on, so a loading row stays readable
+       on the night surface; the tile is navy there, so its bar is tinted with
+       the brand rather than grey. */
+  --skeleton: var(--surface-600);
+  --skeleton-tile: color-mix(in oklab, var(--primary) 35%, var(--surface-500));
+
+  /* A second, denser layer of the same brand navy. Tiles read as deeper
+       panels both on the page and inside a card. */
+  --page-highlight: #1d428a3f;
+  --page-tile: rgba(29, 66, 138, 0.6);
+  --page-tile-border: var(--surface-700);
+  /* Logos are drawn for paper, so their plate stays light; a grey plate
+       instead of pure white stops it glaring on a night surface. */
+  --page-logo-plate: var(--surface-300);
+}

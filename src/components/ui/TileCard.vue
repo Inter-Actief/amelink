@@ -1,20 +1,18 @@
 <template>
     <component :is="wrapperElement" v-bind="wrapperProps" class="group @container block h-full">
         <Card
-            class="relative h-full overflow-hidden border border-[var(--p-page-tile-border)] bg-[var(--p-page-tile)]! text-[var(--p-text-color)]! transition-colors dark:[--p-text-muted-color:var(--p-surface-200)]"
+            class="relative h-full gap-0 overflow-hidden rounded border border-page-tile-border bg-page-tile py-0 text-foreground shadow-none transition-colors group-hover:border-foreground dark:[--muted-foreground:var(--surface-200)] [--skeleton:var(--skeleton-tile)]"
             :style="typeVars"
-            :pt="{
-                body: { class: 'flex h-full flex-col p-0' },
-                content: { class: ['flex-1 p-0', !isLogo ? compactContentClasses : ''] },
-                footer: { class: 'p-0' },
-            }"
         >
-            <template #content>
+            <CardContent
+                class="flex h-full flex-1 flex-col p-0"
+                :class="!isLogo ? compactContentClasses : ''"
+            >
                 <!-- Pinned is an icon in the corner: the word adds nothing and the
                      pin already says it. It stays out of the text flow. -->
                 <span
                     v-if="props.pinned && !props.loading"
-                    class="absolute right-[0.7rem] top-[0.65rem] z-[1] text-primary dark:text-[var(--p-primary-300)]"
+                    class="absolute right-[0.7rem] top-[0.65rem] z-[1] text-primary dark:text-primary-300"
                     role="img"
                     :aria-label="$gettext('Pinned')"
                     :title="$gettext('Pinned')"
@@ -31,9 +29,9 @@
                          literal: white on light, grey on dark. -->
                     <div
                         v-if="isLogo"
-                        class="flex h-[7.2rem] items-center justify-center bg-[var(--p-page-logo-plate)] p-5"
+                        class="flex h-[7.2rem] items-center justify-center bg-page-logo-plate p-5"
                     >
-                        <Skeleton v-if="props.loading" height="100%" class="w-full" />
+                        <Skeleton v-if="props.loading" class="h-full w-full" />
                         <img
                             v-else-if="props.image"
                             v-image-error="props.placeholder"
@@ -46,10 +44,10 @@
 
                     <div
                         v-else-if="props.loading"
-                        class="bg-[var(--p-page-highlight)]"
+                        class="bg-page-highlight"
                         :class="[mediaBoxClass, compactSkeletonClasses]"
                     >
-                        <Skeleton height="100%" />
+                        <Skeleton class="h-full" />
                     </div>
 
                     <AppImage
@@ -78,13 +76,13 @@
                         v-if="props.loading && !isLogo && !hasFacts"
                         class="flex flex-row items-center justify-between gap-2"
                     >
-                        <Skeleton height="2.1rem" width="10rem" />
-                        <Skeleton v-if="props.label" height="2.1rem" width="5rem" />
+                        <Skeleton class="h-[2.1rem] w-[10rem]" />
+                        <Skeleton v-if="props.label" class="h-[2.1rem] w-[5rem]" />
                     </div>
 
                     <span
                         v-if="!props.loading && props.kicker && !labelText"
-                        class="text-meta font-medium text-[var(--p-text-muted-color)]"
+                        class="text-meta font-medium text-muted-foreground"
                         >{{ props.kicker }}</span
                     >
 
@@ -100,8 +98,8 @@
                              line 1.9rem, a teaser line 1.95rem. Anything smaller and the
                              tile grows the moment the data lands. -->
                         <div v-if="props.loading" class="w-full">
-                            <Skeleton height="2.4rem" width="90%" />
-                            <Skeleton height="2.4rem" width="55%" />
+                            <Skeleton class="h-[2.4rem] w-[90%]" />
+                            <Skeleton class="h-[2.4rem] w-[55%]" />
                         </div>
                         <span
                             v-else-if="props.title"
@@ -110,11 +108,11 @@
                         >
 
                         <div v-if="props.loading" class="w-full">
-                            <Skeleton height="1.9rem" width="70%" />
+                            <Skeleton class="h-[1.9rem] w-[70%]" />
                         </div>
                         <div
                             v-else
-                            class="flex flex-row items-center gap-1.5 overflow-hidden text-meta leading-[1.35] text-[var(--p-text-muted-color)]"
+                            class="flex flex-row items-center gap-1.5 overflow-hidden text-meta leading-[1.35] text-muted-foreground"
                         >
                             <span class="min-w-0 truncate tabular-nums">{{ props.facts }}</span>
                             <template v-if="labelText">
@@ -126,12 +124,12 @@
                         </div>
 
                         <div v-if="props.loading" class="w-full">
-                            <Skeleton height="1.95rem" width="100%" />
-                            <Skeleton height="1.95rem" width="80%" />
+                            <Skeleton class="h-[1.95rem] w-full" />
+                            <Skeleton class="h-[1.95rem] w-[80%]" />
                         </div>
                         <div
                             v-else-if="props.subtitle || $slots.default"
-                            class="m-0 text-meta leading-[1.4] text-[var(--p-text-muted-color)] [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
+                            class="m-0 text-meta leading-[1.4] text-muted-foreground [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
                         >
                             <slot>{{ props.subtitle }}</slot>
                         </div>
@@ -147,7 +145,7 @@
                         >
                             <span
                                 v-if="props.date"
-                                class="text-meta font-medium text-[var(--p-text-muted-color)] tabular-nums"
+                                class="text-meta font-medium text-muted-foreground tabular-nums"
                             >
                                 {{ dateParts.day }} {{ dateParts.monthYear }}
                             </span>
@@ -163,15 +161,14 @@
                             <div v-if="props.loading" class="flex w-full flex-col gap-1">
                                 <!-- A company name is one line; an article title wraps
                                      to two, which is what the grid sizes on. -->
-                                <Skeleton height="2.3rem" width="90%" />
+                                <Skeleton class="h-[2.3rem] w-[90%]" />
                                 <!-- In the row layout the title sits beside the picture
                                      and mostly fits one line (68% of a real
                                      publication page), so the second line is only
                                      reserved in the column layout. -->
                                 <Skeleton
                                     v-if="!isLogo"
-                                    height="2.3rem"
-                                    width="55%"
+                                    class="h-[2.3rem] w-[55%]"
                                     :class="
                                         props.skeletonTitleLines > 1 ? '' : '@min-[320px]:hidden'
                                     "
@@ -188,13 +185,13 @@
                             <Skeleton
                                 v-for="line in props.skeletonLines"
                                 :key="line"
-                                height="2rem"
-                                :width="line === props.skeletonLines ? '62%' : '100%'"
+                                class="h-[2rem]"
+                                :class="line === props.skeletonLines ? 'w-[62%]' : 'w-full'"
                             />
                         </div>
                         <div
                             v-else-if="props.subtitle || $slots.default"
-                            class="m-0 text-meta leading-[1.4] text-[var(--p-text-muted-color)] [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
+                            class="m-0 text-meta leading-[1.4] text-muted-foreground [&_li]:m-0 [&_li]:inline [&_p+p]:before:content-['_'] [&_p]:m-0 [&_p]:inline"
                         >
                             <slot>{{ props.subtitle }}</slot>
                         </div>
@@ -207,26 +204,26 @@
                         v-if="props.loading && !props.hideAction"
                         class="link mt-auto inline-flex items-center gap-1.5 pt-2"
                     >
-                        <Skeleton height="2.3rem" width="6rem" />
+                        <Skeleton class="h-[2.3rem] w-[6rem]" />
                     </span>
 
                     <!-- a plain .link: the sliding underline is the site-wide one -->
                     <span
                         v-else-if="showFooter"
-                        class="link mt-auto inline-flex items-center gap-1.5 pt-2 text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
+                        class="link mt-auto inline-flex items-center gap-1.5 pt-2 text-meta font-semibold text-primary dark:text-primary-300"
                     >
                         {{ props.actionLabel || $gettext('Read more')
                         }}<ArrowRight class="size-[1.3rem]" />
                     </span>
                 </div>
-            </template>
+            </CardContent>
         </Card>
     </component>
 </template>
 
 <script setup lang="ts">
-import Card from 'primevue/card'
-import Skeleton from 'primevue/skeleton'
+import { Card, CardContent } from '@/components/ui/shadcn/card'
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { computed } from 'vue'
 import { useGettext } from 'vue3-gettext'
@@ -383,13 +380,13 @@ const wrapperProps = computed(() => {
 <style scoped>
 /*
  * The type word keeps its hue but is mixed towards the theme's own text colour:
- * because --p-text-color flips, one declaration darkens the word on a light card
+ * because --foreground flips, one declaration darkens the word on a light card
  * and lightens it on a dark one. A `:global(.dark)` rule cannot be used for this —
  * it is silently dropped inside a scoped block — and the raw type colour measures
  * 1.06:1 on a dark card for a dark label such as #372652.
  */
 .type-label {
-    color: color-mix(in srgb, var(--type) 45%, var(--p-text-color));
+    color: color-mix(in srgb, var(--type) 45%, var(--foreground));
 }
 
 /*
@@ -401,10 +398,6 @@ const wrapperProps = computed(() => {
  * The rule follows the title block rather than the words, because the title is
  * line-clamped and cannot become an inline-block without losing the clamp.
  */
-.group:hover :deep(.p-card) {
-    border-color: var(--p-text-color);
-}
-
 .tile-title {
     position: relative;
     padding-bottom: 0.15rem;

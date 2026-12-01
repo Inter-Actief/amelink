@@ -1,9 +1,6 @@
 import { createApp, h, provide } from 'vue'
 import { DefaultApolloClient } from '@vue/apollo-composable'
 import { createPinia } from 'pinia'
-import ToastService from 'primevue/toastservice'
-import PrimeVue from 'primevue/config'
-import { iaPreset } from '@/styles/themePreset'
 import '@/styles/style.css'
 import gettext from './gettext'
 import { useOidcStore } from '@/stores/oidcStore'
@@ -29,25 +26,9 @@ const app = createApp({
 app.use(createPinia())
 app.use(router)
 app.use(gettext)
-app.use(ToastService)
 
 // Register global directives
 app.directive('image-error', vImageError)
-app.use(PrimeVue, {
-    theme: {
-        preset: iaPreset,
-        options: {
-            darkModeSelector: '.dark',
-
-            // Custom CSS layer.
-            // Allowing one to overwrite the styling of PrimeVue components using Tailwind CSS.
-            cssLayer: {
-                name: 'primevue',
-                order: 'theme, base, primevue, components, utilities',
-            },
-        },
-    },
-})
 
 // Initialize OIDC
 const oidcStore = useOidcStore()
@@ -62,21 +43,16 @@ if (import.meta.env.VITE_SENTRY_DSN) {
         tracesSampleRate: 0.0,
         sendDefaultPii: true,
         environment: import.meta.env.VITE_SENTRY_ENVIRONMENT,
-        release: '0.0.1',  // placeholder
+        release: '0.0.1', // placeholder
     })
 
     // Set error handler (updated by sentry)
     sentryErrorHandler = app.config.errorHandler
 }
 
-
 // Global error handling toast
 app.config.errorHandler = (err, instance, info) => {
-    showError(
-        err instanceof Error
-            ? err.message
-            : 'An unexpected error occurred.'
-    )
+    showError(err instanceof Error ? err.message : 'An unexpected error occurred.')
 
     // Call sentry's error handler
     sentryErrorHandler?.(err, instance, info)

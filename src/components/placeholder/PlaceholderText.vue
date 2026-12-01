@@ -4,15 +4,17 @@
          The gap is static because a composed class (gap-${props.gap}) is never
          emitted by Tailwind. -->
     <div v-if="props.lines == 1" class="flex flex-col">
-        <Skeleton height="2.2rem" />
+        <Skeleton class="h-[2.2rem]" />
     </div>
     <div v-else-if="props.lines > 1" class="flex flex-col gap-[0.12rem]">
-        <Skeleton v-for="_ in props.lines - 1" height="2.2rem" />
-        <Skeleton height="2.2rem" width="30%" />
+        <Skeleton v-for="_ in props.lines - 1" class="h-[2.2rem]" />
+        <Skeleton class="h-[2.2rem] w-[30%]" />
     </div>
 </template>
 
 <script lang="ts" setup>
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
+
 const props = withDefaults(
     defineProps<{
         lines?: number

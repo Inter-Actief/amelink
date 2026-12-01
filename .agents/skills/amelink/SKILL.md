@@ -3,7 +3,7 @@ name: amelink
 description: >-
   Work on the Amelink Vue 3 frontend for the Inter-Actief student association.
   Use this skill when modifying UI components, adding GraphQL queries, changing
-  routing, styling with Tailwind/PrimeVue, or adjusting i18n/auth. It provides
+  routing, styling with Tailwind/shadcn, or adjusting i18n/auth. It provides
   the conventions, file patterns, and gotchas specific to this codebase.
 license: MIT
 metadata:
@@ -18,16 +18,16 @@ Amelink is a Vue 3 + TypeScript SPA that renders content from a GraphQL API
 
 ## Quick Orientation
 
-| Layer     | Tech                                      | Key Files                                              |
-| --------- | ----------------------------------------- | ------------------------------------------------------ |
-| Framework | Vue 3 (Composition API, `<script setup>`) | `src/main.ts`, `src/App.vue`                           |
-| Build     | Vite 6                                    | `vite.config.ts`                                       |
-| Styles    | Tailwind CSS v4 + PrimeVue 4 (`iaPreset`) | `src/styles/themePreset.ts`, `src/styles/style.css`    |
-| Data      | Apollo Client 3 + GraphQL Codegen         | `src/apollo.ts`, `src/queries/queries.gql`, `src/gql/` |
-| State     | Pinia (4 stores)                          | `src/stores/`                                          |
-| Auth      | OpenID Connect (`oidc-client-ts`, PKCE)   | `src/stores/oidcStore.ts`                              |
-| i18n      | Gettext (`vue3-gettext`)                  | `src/language/*.po`, `src/gettext.ts`                  |
-| Icons     | Lucide Vue                                | `@lucide/vue`                                          |
+| Layer     | Tech                                      | Key Files                                                               |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| Framework | Vue 3 (Composition API, `<script setup>`) | `src/main.ts`, `src/App.vue`                                            |
+| Build     | Vite 6                                    | `vite.config.ts`                                                        |
+| Styles    | Tailwind CSS v4 + shadcn/ui (shadcn-vue)  | `src/components/ui/shadcn/`, `src/styles/tokens.css`, `components.json` |
+| Data      | Apollo Client 3 + GraphQL Codegen         | `src/apollo.ts`, `src/queries/queries.gql`, `src/gql/`                  |
+| State     | Pinia (4 stores)                          | `src/stores/`                                                           |
+| Auth      | OpenID Connect (`oidc-client-ts`, PKCE)   | `src/stores/oidcStore.ts`                                               |
+| i18n      | Gettext (`vue3-gettext`)                  | `src/language/*.po`, `src/gettext.ts`                                   |
+| Icons     | Lucide Vue                                | `@lucide/vue`                                                           |
 
 ## First-Time Setup
 
@@ -170,8 +170,12 @@ can drift. `router.afterEach()` has a 3-second safety reset.
 - **UI primitives**: `Content.vue` (section wrapper), `SectionCard.vue` (the
   blue section bar: `name` prop is the title, `#info` slot takes a link or a
   filter, `#content` the body), `TileCard.vue` (**the** card — do not hand-build
-  card markup), `EpaButton.vue` (legacy button — prefer PrimeVue `Button` for
-  new work).
+  card markup), `EpaButton.vue` (legacy button — prefer the shadcn `Button` for
+  new work). The generic primitives live in `src/components/ui/shadcn/`
+  (button, card, input, select, table, skeleton, sheet, breadcrumb, pagination,
+  dropdown menu, progress, carousel, sonner, spinner); add more with
+  `npx shadcn-vue@latest add <name>`, and change one in place rather than
+  wrapping it.
 - **One card**: `TileCard` covers photo tiles, logo wells (`aspect="logo"`) and
   media-less text tiles, and renders its own skeletons (`loading`). It is the
   whole link, so a footer action is a `span`, never a nested button. Its layout
@@ -184,8 +188,9 @@ can drift. `router.afterEach()` has a 3-second safety reset.
   `skeleton-lines`, `skeleton-title-lines`). Bar heights are rendered line
   boxes, not font sizes — body text has an inherited 22.3px line height at the
   9.6px root, so a `2rem` bar is ~7px short per line. Reserve the aspect box on
-  a wrapper and let `Skeleton height="100%"` fill it; a `Skeleton` with an
-  aspect class renders at PrimeVue's inline `height: 1rem`.
+  a wrapper and let the `Skeleton` fill it (`class="h-full"`). `Skeleton` is a
+  shadcn primitive and takes only `class`; a `height="…"` prop is ignored and
+  leaves a zero-height bar.
   `PlaceholderText` and `PastActivitiesPlaceholder` cover prose and the past
   activities table.
 - **Images**: use `AppImage.vue` — it resolves `imageSrc()`, attaches
@@ -203,11 +208,24 @@ answer a design question with prose or an ASCII sketch.
 
 - **Tailwind CSS v4** is primary. Global utilities and custom variants are in
   `src/styles/style.css`.
-- **PrimeVue** components are themed via the custom preset `iaPreset` in
-  `src/styles/themePreset.ts`. It extends the Lara preset with Inter-Actief
-  colors (primary `#1d428a`, emphasize `#43c7ff`).
-- PrimeVue uses CSS layer ordering so Tailwind can override it:
-  `theme, base, primevue, components, utilities`.
+- **shadcn/ui** primitives are vendored, plain Tailwind components in
+  `src/components/ui/shadcn/`. `components.json` holds the registry config
+  (`aliases.ui` → `@/components/ui/shadcn`). Customise a primitive in place;
+  its defaults already use our type tokens (`text-body`, `text-meta`) because
+  the registry's `text-sm` renders at 8.4px at the 60% root.
+- There is no component CSS layer to defeat: a primitive and a call-site class
+  are both Tailwind utilities, and `cn` from `@/lib/utils` makes the call site
+  win — as long as the primitive's default is a **plain** utility. `dark:` and
+  `data-[…]:` variants outrank a plain class (they add an attribute selector), so
+  a `data-[size=default]:h-9` can never be overridden by `h-[3.5rem]`; primitives
+  here use plain `h-9`/`h-8` for that reason. `class="…"` on `<Card>` or
+  `<Button>` is otherwise enough — no `:pt`, no `!important`.
+- `cn` is `tailwind-merge` **with our five semantic sizes registered as the
+  `font-size` group**. Without that, every `text-*` counts as one group and only
+  the last survives: `text-meta text-foreground` would drop one of them, which is
+  what made the company page's navy button carry `text-foreground`. A component
+  added by `npx shadcn-vue add` imports `cn` from the `cn` package — change it to
+  `@/lib/utils`.
 - Dark mode toggles the `.dark` class on `<html>`. Use `@custom-variant dark`
   in Tailwind.
 - **Avoid** adding styles to `src/styles/style_old.scss` — it is legacy.
@@ -229,24 +247,33 @@ are `text-meta` **in sentence case**: there is no `uppercase` or
 below `meta` was the main source of the "fonts all over the place" complaint.
 
 `src/styles/variables.css` only holds values something actually reads (content
-width, radius, font family/base size, `--p-spacing`, the two brand colours).
-Colours otherwise come from the PrimeVue preset; a second palette or a second
-spacing scale in that file is a bug, not a convenience.
+width, radius, font family/base size, `--paragraph-spacing`). Colours come from
+`src/styles/tokens.css`; a second palette or a second spacing scale in those
+files is a bug, not a convenience.
 
 ### Colour and Spacing
 
-Every colour is a `--p-*` semantic token (`--p-page-background` /
-`--p-page-highlight` / `--p-page-tile` / `--p-page-tile-border` /
-`--p-page-logo-plate` surfaces, `--p-content-*` boxes, `--p-text-color` /
-`--p-text-muted-color`, `primary`).
+Every colour is a semantic token from `src/styles/tokens.css`, mapped onto a
+Tailwind colour by the `@theme inline` block in `style.css`: `bg-background` /
+`text-foreground`, `bg-card`, `bg-popover`, `bg-muted` /
+`text-muted-foreground`, `bg-accent`, `border-border`, `border-input`,
+`bg-primary` / `text-primary-foreground`, and our own page layers
+`bg-page-highlight` / `bg-page-tile` / `border-page-tile-border` /
+`bg-page-logo-plate`, plus `bg-field` and `bg-skeleton`.
+The loading bar is the clearest case of that escape hatch: `--skeleton` has
+three steps (`--skeleton` on the page/card, `--skeleton-tile` on a navy tile,
+`--skeleton-primary` on the navy section bar) and the host redefines the token
+(`class="[--skeleton:var(--skeleton-tile)]"`), so every `Skeleton` inside it —
+siblings, slots, nested placeholders — follows the surface it was dropped on
+without being told.
 No surface, border or muted-text colour in `src/` carries a `dark:` variant any
 more: if a spot needs a different colour at night, the token flips. Two
 exceptions survive, both for legibility: the brand accent
-(`text-primary` + `dark:text-[var(--p-primary-300)]`, since the navy is
-unreadable at night) and `TileCard`'s redefinition of `--p-text-muted-color`
-for its own darker tile. That redefinition is the allowed escape hatch — a
-component may re-point a token for its subtree, never a literal
-`text-slate-500`. No fallback hexes in `var()`: the token always exists.
+(`text-primary` + `dark:text-primary-300`, since the navy is unreadable at
+night) and `TileCard`'s redefinition of `--muted-foreground` for its own darker
+tile. That redefinition is the allowed escape hatch — a component may re-point a
+token for its subtree, never a literal `text-slate-500`. No fallback hexes in
+`var()`: the token always exists.
 
 Tailwind `slate`/`white`/`black` are reserved for text and scrims _over
 photographs_: hero scrim, mobile-menu caption, video letterbox.
@@ -255,11 +282,11 @@ Spacing is the `0.25rem` scale (`1rem = 9.6px`). Page gutter `px-6 md:px-10`,
 card padding `1rem`, grid gaps `gap-3`/`gap-4`. Box rhythm takes a scale step
 rather than an arbitrary `p-[1.2rem]`; a measured one-off keeps its value and
 says why in a comment (`PlaceholderText`'s line-box gap is the example).
-(`--p-spacing: 1.1rem` is the rich-text rhythm, not a box padding.)
+(`--paragraph-spacing: 1.1rem` is the rich-text rhythm, not a box padding.)
 
-Rounding is one value, `4px` (`--border-radius`). The Tailwind `rounded-*`
-scale and PrimeVue's `border.radius.*` are both pinned to it, so a call site
-writes `rounded` and nothing else. Square edges are for surfaces glued to a
+Rounding is one value, `4px` (`--border-radius`). The whole Tailwind
+`rounded-*` scale is pinned to it, so a call site writes `rounded` and nothing
+else. Square edges are for surfaces glued to a
 parent (header dropdown, table under a section bar, media flush to a compact
 tile); `rounded-full` is only for real circles and pills, never for a square
 icon button. Media inside a 1px border uses
@@ -357,6 +384,20 @@ Key variables:
    you add a large new dependency, consider adding it to the chunking strategy.
 7. **CKEditor**: Bundled as a single chunk (`ckeditor`). If you touch editor
    config, verify the build chunk does not bloat.
+8. **There is no component auto-import.** Every component used in a template must
+   be imported in that file's `<script setup>`. A missing import does not fail
+   the build or `vue-tsc`: Vue renders the tag as a plain HTML element, so
+   `<Button>` silently becomes an unstyled native `<button>` (the company page's
+   “Website” link did nothing) and `<Content>` loses the page gutter. After any
+   component work run:
+
+   ```bash
+   yarn check:template-imports
+   ```
+
+   `scripts/check-template-imports.mjs` reads only the `<script>` blocks — a
+   naive “does the name appear after `<script`” test includes the template in
+   script-first files and silently passes.
 
 ## File Map for Quick Reference
 

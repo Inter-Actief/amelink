@@ -3,8 +3,8 @@
  *
  * Everything here has to be used. A second palette, a second spacing scale or
  * a font-size step that no rule reads is how the UI drifted apart in the first
- * place: colours come from the PrimeVue preset (src/styles/themePreset.ts) and
- * sizes come from the type scale in the @theme block of style.css.
+ * place: colours come from src/styles/tokens.css and sizes come from the type
+ * scale in the @theme block of style.css.
  */
 :root {
   /* Layout. Content is capped so lines stay readable and the layout stays
@@ -20,10 +20,5 @@
   --font-size: 1.6rem;
 
   /* Vertical rhythm of long-form rich text. */
-  --p-spacing: 1.1rem;
-
-  /* The only two colours the global sheets name directly; both are the
-     preset's brand values, so they agree with every PrimeVue component. */
-  --primary-color: #1d428a;
-  --secondary-color: #0c96eb;
+  --paragraph-spacing: 1.1rem;
 }

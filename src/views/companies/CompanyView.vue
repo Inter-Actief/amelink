@@ -6,7 +6,9 @@ import { useGettext } from 'vue3-gettext'
 import { useQuery } from '@/composables/queries'
 import { markedText } from '@/functions/functions'
 import { imageSrc } from '@/composables/util'
-import { ArrowUpRight } from '@lucide/vue'
+import { ArrowLeft, ArrowUpRight } from '@lucide/vue'
+import { Button } from '@/components/ui/shadcn/button'
+import { Spinner } from '@/components/ui/shadcn/spinner'
 
 const { $gettext } = useGettext()
 const props = defineProps({
@@ -28,7 +30,7 @@ watch(
 
 <template>
     <Content>
-        <ProgressSpinner v-if="loading" />
+        <Spinner v-if="loading" class="size-[5rem] text-primary" :label="$gettext('Loading')" />
         <div v-if="!loading && !result">
             <h2>{{ $gettext('We could not find this company.') }}</h2>
             <RouterLink :to="{ name: 'companies' }" class="link flex flex-row">
@@ -57,9 +59,20 @@ watch(
                         <p class="py-5 text font-semibold">
                             {{ result?.company?.shortDescription ?? '' }}
                         </p>
-                        <Button as="a" :href="result?.company?.url" target="_blank"
-                            >{{ $gettext('Website') }}
-                            <ArrowUpRight />
+                        <!-- The fill, the 3.75rem height and the 2.5rem arrow are the
+                             button this replaced: the company card's one link out.
+                             The colour is spelled out because `cn` treats the
+                             variant's `text-primary-foreground` and a call-site
+                             `text-body` as the same group and keeps the last one. -->
+                        <Button
+                            as="a"
+                            :href="result?.company?.url"
+                            target="_blank"
+                            rel="noopener"
+                            class="h-[3.75rem] gap-[0.5rem] px-[1rem] text-primary-foreground"
+                        >
+                            {{ $gettext('Website') }}
+                            <ArrowUpRight class="size-[2.5rem]" aria-hidden="true" />
                         </Button>
                     </template>
                 </SectionCard>

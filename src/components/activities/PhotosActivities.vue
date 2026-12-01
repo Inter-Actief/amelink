@@ -25,7 +25,7 @@
         </template>
         <template v-if="loading" v-for="_ in 5 * 4">
             <div class="aspect-square rounded">
-                <Skeleton height="100%" />
+                <Skeleton class="h-full" />
             </div>
         </template>
     </div>
@@ -51,7 +51,7 @@ import { computed, ref } from 'vue'
 import VueEasyLightbox from 'vue-easy-lightbox'
 import { useGettext } from 'vue3-gettext'
 import { useQuery } from '@/composables/queries'
-import Skeleton from 'primevue/skeleton'
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
 import PicturesBy from '../photos/PicturesBy.vue'
 
 const { $gettext } = useGettext()
