@@ -99,6 +99,12 @@
   --page-tile: var(--surface-0);
   --page-tile-border: var(--surface-300);
   --page-logo-plate: var(--surface-0);
+
+  /* The step a table row takes while hovered: the same navy wash the rows sit
+       on, at a density that is clearly darker than either of them (white rows
+       and the barely-tinted band). Never a neutral: on dark a grey turns a blue
+       table grey under the cursor, so there the step just goes denser. */
+  --page-row-hover: #1d428a24;
 }
 
 .dark {
@@ -156,4 +162,9 @@
   /* Logos are drawn for paper, so their plate stays light; a grey plate
        instead of pure white stops it glaring on a night surface. */
   --page-logo-plate: var(--surface-300);
+
+  /* Darker blue under the cursor: the same navy as `--page-highlight`, at a
+       density that reads as a hovered row on top of it (and on the page
+       background of an even row). */
+  --page-row-hover: #1d428a80;
 }

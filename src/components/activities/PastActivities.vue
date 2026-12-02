@@ -123,7 +123,7 @@ const fetchPage = (params: { limit: number; offset: number }) =>
                 <TableRow
                     v-for="row in queryItems"
                     :key="row.id"
-                    class="border-0 odd:bg-page-highlight hover:bg-accent"
+                    class="border-0 odd:bg-page-highlight hover:bg-page-row-hover"
                 >
                     <TableCell class="px-4 py-2 whitespace-normal font-mono text-meta tabular-nums">
                         {{ row.startDate }}

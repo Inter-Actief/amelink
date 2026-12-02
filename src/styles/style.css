@@ -75,6 +75,7 @@
   --color-page-tile: var(--page-tile);
   --color-page-tile-border: var(--page-tile-border);
   --color-page-logo-plate: var(--page-logo-plate);
+  --color-page-row-hover: var(--page-row-hover);
 
   /* The neutral ramp, for the few places that step sideways off a semantic
      token (a tile that needs a stronger muted ink on dark). */
