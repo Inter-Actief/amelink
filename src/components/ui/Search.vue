@@ -1,15 +1,15 @@
 <template>
-    <div class="flex rounded-[var(--border-radius)] transition-all duration-500">
+    <div class="flex rounded transition-all duration-500">
         <input
             v-model="search"
             type="text"
             name="searchinput"
             id="searchinput"
-            class="w-full rounded-l-[var(--border-radius)] border-0 bg-white px-4 py-4 text-inherit"
+            class="w-full rounded-l border-0 bg-[var(--p-form-field-background)] px-4 py-4 text-[var(--p-form-field-color)]"
         />
         <router-link
             @click="closeMobileMenu"
-            class="flex cursor-pointer items-center rounded-r-[var(--border-radius)] border-0 border-l border-[#eee] bg-white px-[1.5rem] py-4 text-primary no-underline"
+            class="flex cursor-pointer items-center rounded-r border-0 border-l border-[var(--p-form-field-border-color)] bg-[var(--p-form-field-background)] px-6 py-4 text-primary no-underline"
             :to="{ name: 'search', query: { search: search } }"
         >
             <svg

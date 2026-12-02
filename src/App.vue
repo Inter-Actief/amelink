@@ -16,7 +16,7 @@
             <template #fallback>
                 <div class="flex min-h-screen w-full items-center justify-center">
                     <div
-                        class="size-[50px] animate-spin rounded-full border-4 border-black/10 border-l-[var(--p-primary-color)]"
+                        class="size-[50px] animate-spin rounded-full border-4 border-[var(--p-content-border-color)] border-l-[var(--p-primary-color)]"
                     />
                 </div>
             </template>

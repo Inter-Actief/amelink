@@ -1,3 +1,13 @@
+/*
+ * The single source of colour, radius and surface steps for the whole app.
+ *
+ * Components read the semantic tokens this preset produces (`--p-page-tile`,
+ * `--p-content-border-color`, `--p-text-muted-color`, …) and never Tailwind's
+ * palette, which is why `src/` needs no `dark:` colour variants: the same
+ * token resolves to the light or dark step. `page` is the one custom group —
+ * the layers a page is built from (background, highlight band, tile, logo
+ * plate); everything else is PrimeVue's own semantic structure.
+ */
 import { definePreset } from '@primeuix/themes'
 import Lara from '@primeuix/themes/lara'
 
@@ -537,6 +547,14 @@ export const iaPreset = definePreset(Lara, {
                        `tile`. On light they are white, so a tile still reads on top
                        of a card. */
                     tile: '{surface.0}',
+                    /* Logos are drawn for paper, so their plate stays light in both
+                       themes; on dark it is a grey plate instead of pure white so it
+                       stops glaring. */
+                    logoPlate: '{surface.0}',
+                    /* The edge of a tile. One step stronger than
+                       `content.borderColor`: a tile sits on the highlight band, and
+                       the softer grey disappears there. */
+                    tileBorder: '{surface.300}',
                 },
             },
             dark: {
@@ -669,6 +687,8 @@ export const iaPreset = definePreset(Lara, {
                     /* A second, denser layer of the same brand navy. Tiles read as
                        deeper panels both on the page and inside a card. */
                     tile: 'rgba(29, 66, 138, 0.60)',
+                    logoPlate: '{surface.300}',
+                    tileBorder: '{surface.700}',
                 },
             },
         },

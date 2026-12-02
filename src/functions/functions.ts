@@ -68,9 +68,27 @@ const dateFormatter = (locale: string) => {
     return formatters
 }
 
+/**
+ * Every helper below formats a timestamp the API handed us, and those fields are
+ * typed `any`. `Intl` throws `RangeError: Invalid time value` on an invalid date,
+ * which took out the whole video page, so an unparseable timestamp becomes `null`
+ * here and the helpers render nothing instead of throwing.
+ */
+const parseDate = (timestamp: number | string | null | undefined) => {
+    // `new Date(null)` is the epoch, so null is passed on as NaN on purpose.
+    const date = new Date(timestamp ?? NaN)
+
+    return Number.isNaN(date.getTime()) ? null : date
+}
+
 // TODO: Test if timestamp type is indeed a number
-export const formattedData = (timestamp: number) => {
-    const date = new Date(timestamp)
+export const formattedData = (timestamp: number | string | null | undefined) => {
+    const date = parseDate(timestamp)
+
+    if (!date) {
+        return ''
+    }
+
     const formatters = dateFormatter(dateLocales[gettext.current] ?? dateLocales.en)
     const day = date.getDate()
 
@@ -90,8 +108,13 @@ export const formattedData = (timestamp: number) => {
  * own for large type, and "Oct 2026" / "okt 2026" beside it. Names come from
  * the browser locale data, so this follows the active language.
  */
-export const formattedDateBlock = (timestamp: number | string) => {
-    const date = new Date(timestamp)
+export const formattedDateBlock = (timestamp: number | string | null | undefined) => {
+    const date = parseDate(timestamp)
+
+    if (!date) {
+        return { day: '', monthYear: '' }
+    }
+
     const formatters = dateFormatter(dateLocales[gettext.current] ?? dateLocales.en)
 
     return {
@@ -104,18 +127,29 @@ export const formattedDateBlock = (timestamp: number | string) => {
  * "Mon 30 Nov" — the compact day and month a card's facts row starts with.
  * Built from parts rather than one pattern so no locale adds a comma.
  */
-export const formattedDayMonth = (timestamp: number | string) => {
-    const date = new Date(timestamp)
+export const formattedDayMonth = (timestamp: number | string | null | undefined) => {
+    const date = parseDate(timestamp)
+
+    if (!date) {
+        return ''
+    }
+
     const formatters = dateFormatter(dateLocales[gettext.current] ?? dateLocales.en)
 
     return `${formatters.weekdayShort.format(date)} ${date.getDate()} ${formatters.monthShort.format(date)}`
 }
 
 /** "15:45" in the reader's own time zone; the API sends UTC. */
-export const formattedClock = (timestamp: number | string) => {
+export const formattedClock = (timestamp: number | string | null | undefined) => {
+    const date = parseDate(timestamp)
+
+    if (!date) {
+        return ''
+    }
+
     const formatters = dateFormatter(dateLocales[gettext.current] ?? dateLocales.en)
 
-    return formatters.clock.format(new Date(timestamp))
+    return formatters.clock.format(date)
 }
 
 /**
@@ -123,15 +157,24 @@ export const formattedClock = (timestamp: number | string) => {
  * No labels and no end time — the detail page owns those.
  */
 export const activityFacts = (begin: number | string, location?: string | null) => {
-    const when = `${formattedDayMonth(begin)}, ${formattedClock(begin)}`
+    const day = formattedDayMonth(begin)
+    const when = day ? `${day}, ${formattedClock(begin)}` : ''
     // The venue is the useful half of a location; "7521 PT Enschede" is not.
     const place = location?.split(',')[0]?.trim()
+
+    if (!when) {
+        return place ?? ''
+    }
 
     return place ? `${when} · ${place}` : when
 }
 
-export const formattedDataShort = (timestamp: number) => {
-    const date = new Date(timestamp)
+export const formattedDataShort = (timestamp: number | string | null | undefined) => {
+    const date = parseDate(timestamp)
+
+    if (!date) {
+        return ''
+    }
 
     const day = String(date.getDate()).padStart(2, '0')
     const month = String(date.getMonth() + 1).padStart(2, '0') // Month is zero-based
@@ -139,8 +182,53 @@ export const formattedDataShort = (timestamp: number) => {
     return `${day}-${month}`
 }
 
-export const formattedTime = (timestamp: number) => {
-    const date = new Date(timestamp)
+const relativeFormatters = new Map<string, Intl.RelativeTimeFormat>()
+
+/**
+ * "3 weeks ago" / "3 weken geleden" — the age of an item instead of its date.
+ * Homepage content rarely changes, so an age tells the truth where a fixed date
+ * quietly keeps passing old items off as current. Locale data comes from the
+ * browser, like the month and weekday names above.
+ */
+export const relativeAge = (timestamp: number | string | null | undefined) => {
+    const date = parseDate(timestamp)
+
+    if (!date) {
+        return ''
+    }
+
+    const elapsed = date.getTime() - Date.now()
+
+    const locale = dateLocales[gettext.current] ?? dateLocales.en
+    let formatter = relativeFormatters.get(locale)
+
+    if (!formatter) {
+        formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+        relativeFormatters.set(locale, formatter)
+    }
+
+    const days = Math.round(elapsed / 86_400_000)
+    const distance = Math.abs(days)
+
+    if (distance < 14) {
+        return formatter.format(days, 'day')
+    }
+    if (distance < 45) {
+        return formatter.format(Math.round(days / 7), 'week')
+    }
+    if (distance < 700) {
+        return formatter.format(Math.round(days / 30), 'month')
+    }
+
+    return formatter.format(Math.round(days / 365), 'year')
+}
+
+export const formattedTime = (timestamp: number | string | null | undefined) => {
+    const date = parseDate(timestamp)
+
+    if (!date) {
+        return ''
+    }
 
     // Get the hours and minutes
     const hours = String(date.getUTCHours()).padStart(2, '0')

@@ -42,7 +42,7 @@ const banners = computed(
         :slidesPerView="1"
         :spaceBetween="20"
         :loop="true"
-        class="w-full [&_.swiper-slide]:flex [&_.swiper-slide]:items-center [&_.swiper-slide]:justify-center [&_.swiper-slide]:text-center [&_.swiper-slide_a]:mx-auto [&_.swiper-slide_a]:block [&_.swiper-slide_a]:px-[0.6rem] [&_.swiper-slide_img]:mx-auto [&_.swiper-slide_img]:h-20 [&_.swiper-slide_img]:w-full [&_.swiper-slide_img]:object-contain [&_.swiper-wrapper]:items-center"
+        class="w-full [&_.swiper-slide]:flex [&_.swiper-slide]:items-center [&_.swiper-slide]:justify-center [&_.swiper-slide]:text-center [&_.swiper-slide_a]:mx-auto [&_.swiper-slide_a]:block [&_.swiper-slide_a]:px-2 [&_.swiper-slide_img]:mx-auto [&_.swiper-slide_img]:h-20 [&_.swiper-slide_img]:w-full [&_.swiper-slide_img]:object-contain [&_.swiper-wrapper]:items-center"
         :autoplay="{
             delay: 4000,
             disableOnInteraction: false,

@@ -51,20 +51,26 @@
     border-radius: var(--border-radius);
   }
 
+  /* Card padding is one step of the spacing scale (p-4 = 1rem), so a PrimeVue
+     card and our own `TileCard` breathe by the same amount. */
   .p-card .p-card-body {
-    padding: 0.9rem;
+    padding: 1rem;
   }
 
   .p-card .p-card-content {
-    padding-block: 0.3rem;
+    padding-block: 0.25rem;
   }
 
+  /* PrimeVue's card title/subtitle ride the same type scale as our own
+     `text-card-title` / `text-meta`, so a plain <Card> cannot drift. */
   .p-card .p-card-title {
-    font-size: 1.5rem;
+    font-size: var(--text-card-title);
+    line-height: var(--text-card-title--line-height);
   }
 
   .p-card .p-card-subtitle {
-    font-size: 1.2rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta--line-height);
     margin-bottom: 0.2rem;
   }
 

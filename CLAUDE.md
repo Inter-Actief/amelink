@@ -61,9 +61,11 @@ Rich text fields returned by the API are Markdown. The helper `markedText()` in 
 ### CSS Layers
 
 PrimeVue is loaded in its own CSS layer (`primevue`) with this order:
+
 ```
 theme, base, primevue, components, utilities
 ```
+
 This allows Tailwind utilities to override PrimeVue component styles cleanly.
 
 ### Shared Style Primitives Have One Implementation
@@ -78,7 +80,51 @@ Text sizes come from the semantic tokens in the `@theme` block of
 `src/styles/style.css` (`text-page-title` 25px, `text-section` 21.6px,
 `text-card-title` 18.2px, `text-body` 15.4px, `text-meta` 13.4px). `html` is at
 `60%`, so Tailwind's own `text-*` scale lands below the body size and inverts
-the hierarchy.
+the hierarchy. Nothing else is allowed: card kickers, dates and type labels are
+`text-meta` in sentence case, and no `uppercase`/`tracking-[…]` utility exists
+in `src/` any more. `src/styles/variables.css` keeps only values something
+reads (width, radius, fonts, the two brand colours); all other colours come
+from the PrimeVue preset.
+
+Rounding is `4px` (`--border-radius`) on every boxed surface, and the whole
+Tailwind `rounded-*` scale plus PrimeVue's `border.radius.*` point at it, so
+`rounded` is the only thing a call site needs to say. Square corners exist only
+where a surface is glued to its parent (the header dropdown, a table under a
+section bar); `rounded-full` only for real circles and pills. See the comment
+above `@theme inline` in `src/styles/style.css`.
+
+### Colour comes from the theme, never from Tailwind's palette
+
+Every background, border and text colour in a component is a `--p-*` semantic
+token: `--p-page-background` / `--p-page-highlight` / `--p-page-tile` /
+`--p-page-tile-border` / `--p-page-logo-plate` for surfaces, `--p-content-background` /
+`--p-content-border-color` / `--p-content-hover-background` for content,
+`--p-text-color` / `--p-text-muted-color` for text, and `--p-primary-color`
+(or the `primary` Tailwind alias) for brand.
+
+There are three consequences, all of them rules:
+
+1. **No `dark:` surface or text variants.** A token already flips. Cards,
+   bands, borders and muted text used to carry five `dark:` overrides across
+   `TileCard`, `RecentThings` and `PinnedBadge`; they now read the token. What
+   survives is only the brand-accent step (`text-primary` →
+   `dark:text-[var(--p-primary-300)]`, because the navy is unreadable on a
+   night surface) and `TileCard`'s one local muted-text redefinition.
+2. **No fallback hexes.** `var(--p-text-color, #1e1e1e)` means someone doubted
+   the token exists; it always does. Plain `var(--p-text-color)`.
+3. **A component may redefine a token for its own subtree.** `TileCard` sets
+   `--p-text-muted-color: var(--p-surface-200)` on dark, because its tile is a
+   darker surface and the theme's muted grey is too dim there. That is the
+   escape hatch — not a local `text-slate-500`.
+
+Tailwind's `slate`/`white`/`black` are allowed only _over media_: the hero
+scrim, the mobile-menu caption, the video letterbox, where a theme token would
+be wrong because the thing underneath is a photograph.
+
+Spacing follows the `0.25rem` scale (`1rem = 9.6px` at the 60% root). The page
+gutter is `px-6 md:px-10`, card padding `1rem` (`py-4`), and box rhythm takes a
+scale step rather than an arbitrary `p-[1.2rem]`. A measured one-off keeps its
+value and says why in a comment.
 
 ## Design Work: Show the Thing
 
@@ -104,27 +150,27 @@ and say what you covered. Probe recipes are in the amelink skill.
 
 ## Directory Guide
 
-| Path | Purpose |
-|------|---------|
-| `src/apollo.ts` | Apollo client configuration, link chain |
-| `src/main.ts` | App creation, plugins, Sentry, global error handler |
-| `src/App.vue` | Root layout: progress bar, `<Suspense>`, `<Header>`, `<Footer>` |
-| `src/router/index.ts` | All routes; lazy-loaded where appropriate |
-| `src/composables/queries.ts` | **The only entrypoint** for GraphQL queries/mutations (`useQuery`, `usePagedQuery`) |
-| `src/composables/util.ts` | `imageSrc()` helper for media URLs |
-| `src/stores/oidcStore.ts` | OIDC auth with `oidc-client-ts` |
-| `src/stores/languageStore.ts` | Language switching + GraphQL `setLanguage` mutation |
-| `src/stores/themeStore.ts` | `light`/`dark`/`system` theme toggle |
-| `src/stores/loadingStore.ts` | Global request-loading counter |
-| `src/functions/functions.ts` | Date formatting, Markdown rendering, device detection |
-| `src/constants/pageCategories.ts` | `mainMenu` array — drives the header nav and breadcrumbs |
-| `src/components/ui/` | Reusable primitives: `Content`, `SectionCard` (page/section bar), `TileCard` (**the** card), `AppImage`, `Pagination`, `EpaButton`, `Logo`, `ImageFade`, `LanguageSwitcher`, `ThemeSwitcher` |
-| `src/components/placeholder/` | Skeletons that mirror real layouts: `PlaceholderText`, `PastActivitiesPlaceholder` (cards load through `TileCard`'s own `loading` state) |
-| `src/views/` | Route-level pages |
-| `src/queries/queries.gql` | Source GraphQL operations |
-| `src/gql/` | **Generated** types and TypedDocumentNodes — do not edit |
-| `src/styles/themePreset.ts` | Custom PrimeVue preset (`iaPreset`) |
-| `src/styles/style.css` | Tailwind v4 imports, custom utilities, layers |
+| Path                              | Purpose                                                                                                                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/apollo.ts`                   | Apollo client configuration, link chain                                                                                                                                                      |
+| `src/main.ts`                     | App creation, plugins, Sentry, global error handler                                                                                                                                          |
+| `src/App.vue`                     | Root layout: progress bar, `<Suspense>`, `<Header>`, `<Footer>`                                                                                                                              |
+| `src/router/index.ts`             | All routes; lazy-loaded where appropriate                                                                                                                                                    |
+| `src/composables/queries.ts`      | **The only entrypoint** for GraphQL queries/mutations (`useQuery`, `usePagedQuery`)                                                                                                          |
+| `src/composables/util.ts`         | `imageSrc()` helper for media URLs                                                                                                                                                           |
+| `src/stores/oidcStore.ts`         | OIDC auth with `oidc-client-ts`                                                                                                                                                              |
+| `src/stores/languageStore.ts`     | Language switching + GraphQL `setLanguage` mutation                                                                                                                                          |
+| `src/stores/themeStore.ts`        | `light`/`dark`/`system` theme toggle                                                                                                                                                         |
+| `src/stores/loadingStore.ts`      | Global request-loading counter                                                                                                                                                               |
+| `src/functions/functions.ts`      | Date formatting, Markdown rendering, device detection                                                                                                                                        |
+| `src/constants/pageCategories.ts` | `mainMenu` array — drives the header nav and breadcrumbs                                                                                                                                     |
+| `src/components/ui/`              | Reusable primitives: `Content`, `SectionCard` (page/section bar), `TileCard` (**the** card), `AppImage`, `Pagination`, `EpaButton`, `Logo`, `ImageFade`, `LanguageSwitcher`, `ThemeSwitcher` |
+| `src/components/placeholder/`     | Skeletons that mirror real layouts: `PlaceholderText`, `PastActivitiesPlaceholder` (cards load through `TileCard`'s own `loading` state)                                                     |
+| `src/views/`                      | Route-level pages                                                                                                                                                                            |
+| `src/queries/queries.gql`         | Source GraphQL operations                                                                                                                                                                    |
+| `src/gql/`                        | **Generated** types and TypedDocumentNodes — do not edit                                                                                                                                     |
+| `src/styles/themePreset.ts`       | Custom PrimeVue preset (`iaPreset`)                                                                                                                                                          |
+| `src/styles/style.css`            | Tailwind v4 imports, custom utilities, layers                                                                                                                                                |
 
 ## i18n Conventions
 
@@ -140,16 +186,16 @@ and say what you covered. Probe recipes are in the amelink skill.
 
 All public env vars must be prefixed with `VITE_`.
 
-| Variable | Purpose |
-|----------|---------|
-| `VITE_AMELIE_GRAPHQL_API` | GraphQL endpoint URL |
-| `VITE_AMELIE_MEDIA_URL` | Media/image CDN prefix |
-| `VITE_BASE_URL` | Application base URL (no trailing slash) |
-| `VITE_OIDC_CLIENT` / `VITE_OIDC_URL` / `VITE_OIDC_SCOPE` | OIDC configuration |
-| `VITE_OLD_FRONTEND_URL` | Legacy frontend URL (linked as "Old website") |
-| `VITE_REDIRECT_LOGGEDIN` | If set, authenticated users are redirected here |
-| `VITE_DEFAULT_LANGUAGE` | Default locale (`en` or `nl`) |
-| `VITE_SENTRY_DSN` / `VITE_SENTRY_ENVIRONMENT` | Error monitoring |
+| Variable                                                 | Purpose                                         |
+| -------------------------------------------------------- | ----------------------------------------------- |
+| `VITE_AMELIE_GRAPHQL_API`                                | GraphQL endpoint URL                            |
+| `VITE_AMELIE_MEDIA_URL`                                  | Media/image CDN prefix                          |
+| `VITE_BASE_URL`                                          | Application base URL (no trailing slash)        |
+| `VITE_OIDC_CLIENT` / `VITE_OIDC_URL` / `VITE_OIDC_SCOPE` | OIDC configuration                              |
+| `VITE_OLD_FRONTEND_URL`                                  | Legacy frontend URL (linked as "Old website")   |
+| `VITE_REDIRECT_LOGGEDIN`                                 | If set, authenticated users are redirected here |
+| `VITE_DEFAULT_LANGUAGE`                                  | Default locale (`en` or `nl`)                   |
+| `VITE_SENTRY_DSN` / `VITE_SENTRY_ENVIRONMENT`            | Error monitoring                                |
 
 ## Build & Deploy
 
@@ -170,6 +216,6 @@ All public env vars must be prefixed with `VITE_`.
 8. **The legacy SCSS file** `src/styles/style_old.scss` exists but is not actively used for new work.
 9. **If adding a large npm dependency**, check `vite.config.ts` manual chunks. Adding it to an existing chunk (or creating a new one) keeps the bundle strategy healthy.
 10. **Auth callback route (`/auth/callback`) must stay lightweight.** Do not add route guards or loading states that could interfere with OIDC state parsing.
-11. **`yarn lint` is currently broken.** A stale `eslint.config.js` shadows `eslint.config.ts` and crashes on load (`Named export 'rules' not found` from the CJS `eslint-plugin-vue`). Deleting the `.js` lets ESLint load the TS config but surfaces ~108 pre-existing errors. Also note it runs with `--fix`: it rewrites files *before* failing.
+11. **`yarn lint` is currently broken.** A stale `eslint.config.js` shadows `eslint.config.ts` and crashes on load (`Named export 'rules' not found` from the CJS `eslint-plugin-vue`). Deleting the `.js` lets ESLint load the TS config but surfaces ~108 pre-existing errors. Also note it runs with `--fix`: it rewrites files _before_ failing.
 12. **Heading sizes are set by unlayered `fonts.css`.** Its `h1`–`h4` rules beat any Tailwind utility, so overriding a heading's size with a token utility needs the important modifier (`text-card-title!`).
-13. **A skeleton must occupy the same box as the content it stands in for.** `TileCard`'s `loading` state mirrors the loaded tile row for row, so a loading tile needs the same shape flags as the real one (`show-media`, `hide-action`, `skeleton-lines`, `skeleton-title-lines`). Skeleton bar heights are *rendered line boxes*, not font sizes: body text has an inherited 22.3px line height at the 9.6px root, so a "2rem" bar is 7px short per line. Reserve the aspect box on a wrapper and let the `Skeleton` fill it (`height="100%"`); a `Skeleton` given an aspect class renders at PrimeVue's inline `height: 1rem`.
+13. **A skeleton must occupy the same box as the content it stands in for.** `TileCard`'s `loading` state mirrors the loaded tile row for row, so a loading tile needs the same shape flags as the real one (`show-media`, `hide-action`, `skeleton-lines`, `skeleton-title-lines`). Skeleton bar heights are _rendered line boxes_, not font sizes: body text has an inherited 22.3px line height at the 9.6px root, so a "2rem" bar is 7px short per line. Reserve the aspect box on a wrapper and let the `Skeleton` fill it (`height="100%"`); a `Skeleton` given an aspect class renders at PrimeVue's inline `height: 1rem`.

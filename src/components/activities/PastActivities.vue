@@ -53,10 +53,10 @@ const onPage = (event: DataTablePageEvent) => goTo(event.page + 1, event.rows)
          filled background and by the magnifier turning primary. -->
     <div
         role="search"
-        class="group flex items-center gap-2 bg-[var(--p-content-background,#fff)] px-4 transition-colors focus-within:bg-[var(--p-form-field-filled-focus-background,#f8fafc)]"
+        class="group flex items-center gap-2 bg-[var(--p-content-background)] px-4 transition-colors focus-within:bg-[var(--p-form-field-filled-focus-background)]"
     >
         <Search
-            class="size-7 shrink-0 text-[var(--p-text-muted-color,#64748b)] transition-colors group-focus-within:text-primary"
+            class="size-7 shrink-0 text-[var(--p-text-muted-color)] transition-colors group-focus-within:text-primary"
             aria-hidden="true"
         />
         <input
@@ -65,13 +65,13 @@ const onPage = (event: DataTablePageEvent) => goTo(event.page + 1, event.rows)
             autocomplete="off"
             :aria-label="$gettext('Zoek activiteiten')"
             :placeholder="$gettext('Zoek activiteiten')"
-            class="w-full min-w-0 bg-transparent py-2.5 text-body text-[var(--p-text-color,#1e1e1e)] outline-none placeholder:text-[var(--p-text-muted-color,#64748b)]"
+            class="w-full min-w-0 bg-transparent py-2.5 text-body text-[var(--p-text-color)] outline-none placeholder:text-[var(--p-text-muted-color)]"
         />
         <button
             v-if="searchQuery"
             type="button"
             :aria-label="$gettext('Clear search')"
-            class="grid size-9 shrink-0 place-items-center rounded-full text-[var(--p-text-muted-color,#64748b)] transition-colors hover:bg-[var(--p-content-hover-background,#f1f5f9)] hover:text-[var(--p-text-color,#1e1e1e)]"
+            class="grid size-9 shrink-0 place-items-center rounded text-[var(--p-text-muted-color)] transition-colors hover:bg-[var(--p-content-hover-background)] hover:text-[var(--p-text-color)]"
             @click="searchQuery = ''"
         >
             <X class="size-6" aria-hidden="true" />
