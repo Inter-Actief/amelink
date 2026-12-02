@@ -101,10 +101,13 @@
                             <Skeleton class="h-[2.4rem] w-[90%]" />
                             <Skeleton class="h-[2.4rem] w-[55%]" />
                         </div>
+                        <!-- The clamp lives on the outer span; the sliding rule sits
+                             on the inline text inside it, so it stops at the words on
+                             every line instead of spanning the text column. -->
                         <span
                             v-else-if="props.title"
-                            class="tile-title line-clamp-2 min-w-0 text-card-title font-bold leading-tight"
-                            >{{ props.title }}</span
+                            class="line-clamp-2 min-w-0 text-card-title font-bold leading-tight"
+                            ><span class="tile-title">{{ props.title }}</span></span
                         >
 
                         <div v-if="props.loading" class="w-full">
@@ -176,8 +179,8 @@
                             </div>
                             <span
                                 v-else-if="props.title"
-                                class="tile-title line-clamp-2 min-w-0 flex-1 text-card-title font-bold leading-tight"
-                                >{{ props.title }}</span
+                                class="line-clamp-2 min-w-0 text-card-title font-bold leading-tight"
+                                ><span class="tile-title">{{ props.title }}</span></span
                             >
                         </div>
 
@@ -395,27 +398,31 @@ const wrapperProps = computed(() => {
  * one) and a 2px rule grows under the title from the left. No shadow, no lift,
  * no colour — a coloured glow is decoration that repeats the type word.
  *
- * The rule follows the title block rather than the words, because the title is
- * line-clamped and cannot become an inline-block without losing the clamp.
+ * The rule follows the words, not the text column. It cannot be an absolutely
+ * positioned bar on the title: the title is a flex item clamped with
+ * `-webkit-line-clamp`, so an `inline-block` would lose the clamp and a block
+ * would draw the bar across the whole column. Instead it is painted as a
+ * per-line background on the inline text inside the clamped box —
+ * `box-decoration-break: clone` gives every line fragment its own bar, each
+ * exactly as wide as that line, and `background-size` slides it in.
  */
 .tile-title {
-    position: relative;
+    /* The base reset in main.css sets `font-weight: normal` on *every*
+     * element, so a weight utility on the clamped box above does not reach the
+     * text inside it — this span would render regular. Inherit the box's
+     * weight explicitly. */
+    font-weight: inherit;
     padding-bottom: 0.15rem;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 0.2rem;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 300ms ease;
 }
 
-.tile-title::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 0.2rem;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 300ms ease;
-}
-
-.group:hover .tile-title::after {
-    transform: scaleX(1);
+.group:hover .tile-title {
+    background-size: 100% 0.2rem;
 }
 </style>
