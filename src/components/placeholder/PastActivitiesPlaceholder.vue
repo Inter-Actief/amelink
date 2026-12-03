@@ -24,17 +24,17 @@
                 class="border-0 odd:bg-page-highlight hover:bg-page-row-hover"
             >
                 <TableCell class="px-4 py-2 whitespace-normal">
-                    <div class="flex h-[4.8rem] items-center md:h-[2.3rem]">
+                    <div class="flex h-[4.8rem] items-center md:h-[3.96rem]">
                         <Skeleton class="h-[2.3rem] w-full" />
                     </div>
                 </TableCell>
                 <TableCell class="px-4 py-2 whitespace-normal">
-                    <div class="flex h-[4.8rem] items-center md:h-[2.3rem]">
+                    <div class="flex h-[4.8rem] items-center md:h-[3.96rem]">
                         <Skeleton class="h-[2.3rem] w-full" />
                     </div>
                 </TableCell>
                 <TableCell class="px-4 py-2 whitespace-normal">
-                    <div class="flex h-[4.8rem] items-center md:h-[2.3rem]">
+                    <div class="flex h-[4.8rem] items-center md:h-[3.96rem]">
                         <Skeleton class="h-[2.3rem] w-[4rem]" />
                     </div>
                 </TableCell>

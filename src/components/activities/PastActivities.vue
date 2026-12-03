@@ -107,15 +107,15 @@ onBeforeUnmount(() => clearTimeout(debounce))
                     :key="row.id"
                     class="border-0 odd:bg-page-highlight hover:bg-page-row-hover"
                 >
-                    <TableCell class="px-4 py-2 whitespace-normal font-mono text-meta tabular-nums">
+                    <TableCell class="px-4 py-4 whitespace-normal font-mono text-meta tabular-nums">
                         {{ row.startDate }}
                     </TableCell>
-                    <TableCell class="px-4 py-2 whitespace-normal">
+                    <TableCell class="px-4 py-4 whitespace-normal">
                         <RouterLink :to="{ name: 'singleactivities', params: { id: row.id } }">
                             <span class="link">{{ row.summary }}</span>
                         </RouterLink>
                     </TableCell>
-                    <TableCell class="px-4 py-2 whitespace-normal">
+                    <TableCell class="px-4 py-4 whitespace-normal">
                         <div v-if="row.hasPhotos">
                             <RouterLink
                                 :to="{ name: 'singleactivitiesphotos', params: { id: row.id } }"
