@@ -43,7 +43,7 @@ function selectType(value: unknown) {
             <template #info>
                 <Select :model-value="type ?? ALL_TYPES" @update:model-value="selectType">
                     <SelectTrigger
-                        class="h-[3.6rem] w-[9.2rem] border-input bg-field text-meta text-foreground dark:bg-field"
+                        class="h-[3.6rem] w-[9.2rem] border-input bg-field text-meta text-foreground"
                         :aria-label="$gettext('Filter publications')"
                     >
                         <SelectValue />

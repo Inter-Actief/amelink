@@ -4,6 +4,21 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 jobs:
+  # A missing explicit import renders the tag as a plain element and no other gate
+  # notices: vue-tsc accepts it and `vite build` succeeds, so the page silently
+  # loses the block. The check reads .vue files only, so it needs no install.
+  check-template-imports:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check that every template tag is imported
+        run: node scripts/check-template-imports.mjs
+
   build-and-push-image:
     runs-on: ubuntu-latest
     permissions:

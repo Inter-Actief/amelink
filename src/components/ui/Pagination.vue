@@ -58,7 +58,7 @@
         <div v-if="rowsPerPage.length > 1" class="flex items-center gap-2">
             <Select :model-value="String(rows)" @update:model-value="setRows(Number($event))">
                 <SelectTrigger
-                    class="h-[3.5rem] w-[6.2rem] border-input bg-field px-[0.75rem] py-[0.5rem] text-body dark:bg-field"
+                    class="h-[3.5rem] w-[6.2rem] border-input bg-field px-[0.75rem] py-[0.5rem] text-body"
                     :aria-label="$gettext('Rows per page')"
                 >
                     <SelectValue />

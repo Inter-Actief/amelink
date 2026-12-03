@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Every component tag in a <template> must be imported in that file's <script>.
 // A missing import does not fail the build or vue-tsc: Vue renders the tag as a
-// plain HTML element, so `<Button>` silently becomes an unstyled <button>.
+// plain HTML element, so `<Button>` silently becomes an unstyled <button>, and a
+// `<SectionCard>` wrapping a whole list disappears without a console error.
 //   node scripts/check-template-imports.mjs
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+// Registered globally by the router or by Vue itself, so no import is expected.
+// SwiperSlide is registered as the `swiper-slide` element by swiper's own setup.
 const builtins = new Set([
     'RouterLink',
     'RouterView',
@@ -14,11 +17,15 @@ const builtins = new Set([
     'Suspense',
     'KeepAlive',
     'Teleport',
+    'SwiperSlide',
     'component',
     'slot',
     'template',
     'Fragment',
 ])
+
+/** `section-card` is `SectionCard`: Vue accepts either spelling, so must we. */
+const toPascalCase = (tag) => tag.replace(/(^|-)([a-z0-9])/g, (_, __, letter) => letter.toUpperCase())
 
 const files = []
 const walk = (dir) => {
@@ -41,7 +48,14 @@ for (const file of files) {
         .map((match) => match[1])
         .join('\n')
 
-    const tags = new Set([...template.matchAll(/<([A-Z][A-Za-z0-9]*)/g)].map((match) => match[1]))
+    // PascalCase tags and hyphenated custom elements; `section-card` would slip
+    // through a `[A-Z]`-only scan, and that is the spelling a newcomer reaches for.
+    const tags = new Set([
+        ...[...template.matchAll(/<([A-Z][A-Za-z0-9]*)/g)].map((match) => match[1]),
+        ...[...template.matchAll(/<([a-z][a-z0-9]*(?:-[a-z0-9]+)+)/g)].map((match) =>
+            toPascalCase(match[1]),
+        ),
+    ])
 
     for (const tag of tags) {
         if (builtins.has(tag)) continue
