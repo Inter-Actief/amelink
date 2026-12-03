@@ -69,27 +69,31 @@ msgstr ""
 msgid "Photos"
 msgstr ""
 
-#: src/components/activities/PhotosActivities.vue:6
-#: src/components/activities/PhotosActivities.vue:44
+#: src/components/activities/PhotosActivities.vue:5
+msgid "We could not find this activity."
+msgstr ""
+
+#: src/components/activities/PhotosActivities.vue:7
+#: src/components/activities/UpcomingActivities.vue:9
+#: src/components/activities/UpcomingActivitiesCards.vue:5
+msgid "View all activities"
+msgstr ""
+
+#: src/components/activities/PhotosActivities.vue:46
 msgid "Go to activity"
 msgstr ""
 
-#: src/components/activities/PhotosActivities.vue:85
+#: src/components/activities/PhotosActivities.vue:88
 msgid "Photo by "
 msgstr ""
 
-#: src/components/activities/PhotosActivities.vue:85
+#: src/components/activities/PhotosActivities.vue:88
 msgid "If you want to have this photo removed, please contact the board"
 msgstr ""
 
 #: src/components/activities/UpcomingActivities.vue:7
 #: src/components/activities/UpcomingActivitiesCards.vue:2
 msgid "Upcoming Activities"
-msgstr ""
-
-#: src/components/activities/UpcomingActivities.vue:9
-#: src/components/activities/UpcomingActivitiesCards.vue:5
-msgid "View all activities"
 msgstr ""
 
 #: src/components/activities/UpcomingActivities.vue:16

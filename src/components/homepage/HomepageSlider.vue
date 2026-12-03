@@ -18,15 +18,22 @@
                     <!-- The caption sits on the photograph, on its own scrim:
                          every colour here is over media, so it is not a theme
                          surface. -->
-                    <RouterLink
+                    <!-- The loading slide has no activity to go to, so it must not be a link:
+                         an href here is a dead /activities/0/photos for the whole load. -->
+                    <component
+                        :is="item.id ? RouterLink : 'div'"
                         class="absolute bottom-0 left-0 w-full bg-black/50 pb-2 pt-1 text-inherit no-underline"
-                        :to="{ name: 'singleactivitiesphotos', params: { id: item.id! } }"
+                        v-bind="
+                            item.id
+                                ? { to: { name: 'singleactivitiesphotos', params: { id: item.id } } }
+                                : {}
+                        "
                     >
                         <div class="mb-1 px-3 text-section font-bold text-white">
                             {{ item.summary }}
                         </div>
                         <p class="px-3 text-meta text-white">{{ formattedData(item.begin) }}</p>
-                    </RouterLink>
+                    </component>
                 </div>
             </CarouselItem>
         </CarouselContent>
