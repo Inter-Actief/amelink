@@ -10,7 +10,7 @@
         <Suspense>
             <template #default>
                 <Transition name="route-fade" mode="out-in">
-                    <RouterView :key="router.currentRoute.value.fullPath" />
+                    <RouterView :key="viewKey" />
                 </Transition>
             </template>
             <template #fallback>
@@ -35,8 +35,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { RouterView, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
 import Header from '@/components/header/Header.vue'
 import Footer from '@/components/footer/Footer.vue'
 import { Toaster } from '@/components/ui/shadcn/sonner'
@@ -46,16 +46,33 @@ import { useThemeStore } from './stores/themeStore'
 import LogoSlider from './components/logos/LogoSlider.vue'
 import Content from './components/ui/Content.vue'
 import { useLoadingStore } from './stores/loadingStore.ts'
+import { PAGINATION_PARAMS } from '@/composables/pagination'
 import { storeToRefs } from 'pinia'
 
 const languageStore = useLanguageStore()
 const themeStore = useThemeStore()
 const router = useRouter()
+const route = useRoute()
 languageStore.loadLanguage()
 themeStore.initialiseTheme()
 
 const loading = useLoadingStore()
 const { isLoading } = storeToRefs(loading)
+
+/**
+ * What counts as a different view. Where a list stands is left out on purpose:
+ * turning a page must not remount the view, which would drop whatever the
+ * visitor set up in it (a filter, a search) and fetch the first page on the way.
+ */
+const viewKey = computed(() => {
+    const query = { ...route.query }
+
+    for (const param of PAGINATION_PARAMS) {
+        delete query[param]
+    }
+
+    return router.resolve({ path: route.path, query, hash: route.hash }).fullPath
+})
 
 // The initial navigation may or may not have finished by the time this component
 // is created, so start from the router's own state instead of assuming false.

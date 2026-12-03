@@ -23,6 +23,13 @@ Amelink is the modern Vue 3 frontend for **Inter-Actief**, a study association a
 
 All GraphQL operations live in `src/queries/queries.gql`. Running `yarn codegen` generates `TypedDocumentNode`s into `src/gql/`. The composable `src/composables/queries.ts` maps string names to these documents.
 
+A list that pages uses `usePagedQuery(key, { rows })` from that module instead of
+`useQuery`: it pages the query, counts the connection in the result, and renders
+as a bare `<Pagination />`. Where the list
+stands lives in the URL (`?page=3&rows=10`), which is why `<RouterView>` in
+`App.vue` is keyed on a pagination-stripped location — see the Pagination section
+of the amelink skill before touching either.
+
 **Always use the registry composable** — do not import `useQuery` directly from `@vue/apollo-composable`:
 
 ```ts
@@ -196,7 +203,7 @@ and say what you covered. Probe recipes are in the amelink skill.
 | `src/main.ts`                     | App creation, plugins, Sentry, global error handler                                                                                                                                       |
 | `src/App.vue`                     | Root layout: progress bar, `<Suspense>`, `<Header>`, `<Footer>`                                                                                                                           |
 | `src/router/index.ts`             | All routes; lazy-loaded where appropriate                                                                                                                                                 |
-| `src/composables/queries.ts`      | **The only entrypoint** for GraphQL queries/mutations                                                                                                                                     |
+| `src/composables/queries.ts`      | **The only entrypoint** for GraphQL queries/mutations (`useQuery`, `usePagedQuery`)                                                                                                                                     |
 | `src/composables/util.ts`         | `imageSrc()` helper for media URLs                                                                                                                                                        |
 | `src/stores/oidcStore.ts`         | OIDC auth with `oidc-client-ts`                                                                                                                                                           |
 | `src/stores/languageStore.ts`     | Language switching + GraphQL `setLanguage` mutation                                                                                                                                       |

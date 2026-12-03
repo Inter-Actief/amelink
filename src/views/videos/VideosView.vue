@@ -1,19 +1,15 @@
 <script setup lang="ts">
 import Content from '@/components/ui/Content.vue'
 import SectionCard from '@/components/ui/SectionCard.vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useGettext } from 'vue3-gettext'
 const { $gettext } = useGettext()
 import Pagination from '@/components/ui/Pagination.vue'
-import { useQuery } from '@/composables/queries'
+import { usePagedQuery } from '@/composables/queries'
 import TileCard from '@/components/ui/TileCard.vue'
 
-const limit = ref(20)
-const query = useQuery('videos', { limit: limit.value })
-const { loading } = query
-const totalCount = computed(() => query.result.value?.videos?.totalCount ?? 0)
-const videos = computed(() => query.result.value?.videos?.results?.filter((c) => !!c) ?? [])
-const selectedRows = ref(limit.value)
+const { rows, loading, result } = usePagedQuery('videos', { rows: 20 })
+const videos = computed(() => result.value?.videos?.results?.filter((c) => !!c) ?? [])
 </script>
 
 <template>
@@ -25,7 +21,7 @@ const selectedRows = ref(limit.value)
                 >
                     <template v-if="loading">
                         <TileCard
-                            v-for="_ in selectedRows"
+                            v-for="_ in rows"
                             :key="`skeleton-${_}`"
                             loading
                             aspect="4/3"
@@ -47,14 +43,7 @@ const selectedRows = ref(limit.value)
                         />
                     </template>
                 </div>
-                <Pagination
-                    v-bind="query"
-                    :loading="loading"
-                    :limit="limit"
-                    :total-count="totalCount!"
-                    @update:rows="(rows) => (selectedRows = rows)"
-                >
-                </Pagination>
+                <Pagination />
             </template>
         </SectionCard>
     </Content>

@@ -113,18 +113,79 @@ query PastActivities($limit: Int, $offset: Int) {
     ...
 ```
 
-In the component, keep the `perpage` count in a ref and pass the `query`
-object straight into the `<Pagination>` component via `v-bind`:
+A paginated list is one call. `usePagedQuery(key, { rows, rowsPerPage?,
+variables? })` from `@/composables/queries` pages the query for you and provides
+what `<Pagination>` needs, so the bar itself is empty in the template:
 
 ```ts
-const perpage = ref(10)
-const query = useQuery('pastActivities', { limit: perpage.value })
-const queryResults = computed(() => result.value?.activities)
+const { rows, loading, result } = usePagedQuery('videos', { rows: 20 })
+const videos = computed(() => result.value?.videos?.results?.filter(Boolean) ?? [])
 ```
 
 ```vue
-<Pagination v-if="totalCount" v-bind="query" :totalCount="totalCount!" :limit="perpage" />
+<TileCard v-for="_ in rows" loading />
+<!-- skeleton count matches the page -->
+<Pagination />
 ```
+
+There is nothing to pass it: the page, the page size, the page sizes on offer,
+the count, the loading flag and the move come from the enclosing `usePagedQuery`
+(Vue `provide`/`inject`). Calling `<Pagination>` outside one throws with that
+instruction. A list with its own page sizes says so once, next to its row count:
+`usePagedQuery('upcomingActivities', { rows: 6, rowsPerPage: [6, 10] })`.
+
+The count is the connection's `totalCount`, found by reading the query document
+for the one field that selects it — not `results.length`, which is only the page.
+Nothing has to be passed for it, and a query whose connection is unclear throws
+at setup rather than counting the wrong list.
+
+Where the list stands is in the **URL query**: `?page=3&rows=10`. That is what
+makes the back button work: paginate to page 3, open an item, press back, and the
+list is still on page 3 — the URL decides, before the query runs, so there is no
+flash of page 1. Reload and a copied link work as well. `usePagination` writes
+with `router.replace`, so turning pages does not pile up history entries; the
+first page and the list's own page size are simply left out of the URL.
+
+Two things in the app exist for that, and both break if you undo them:
+
+1. `<RouterView>` is keyed on `viewKey` in `App.vue`, which is the location with
+   the pagination params stripped. Keying on `fullPath` would remount the whole view
+   on every page turn — dropping whatever the visitor set up in it (a filter, a
+   search) and refetching from the first page.
+2. `scrollBehavior` in `router/index.ts` returns `false` when the only change is
+   the pagination params, otherwise a `replace` on a long list scrolls it back to
+   the top.
+
+Changing the page size keeps the record the visitor was on (same offset, counted
+in the new page size), which is why the page number in the URL can jump: from
+page 3 at 20 rows to `?page=5&rows=10`.
+
+The list knows two moves, and a view only says what happened:
+
+```ts
+// a filter or a search changed what the list holds
+watch(type, (value) => startOver({ type: value }))
+
+// a table with its own pager (`PastActivities`)
+const onPage = (event: DataTablePageEvent) => goTo(event.page + 1, event.rows)
+```
+
+`startOver(variables?)` goes back to the first page, keeps the page size the
+visitor picked, and refetches with those variables merged into the query's own.
+`goTo(page, rows)` is what `<Pagination>` calls; it handles the page-size case by
+keeping the record, not the page number. Both only move the place — the query
+follows the URL, so nothing has to call `refetch`.
+
+The page in the URL is not trusted blindly: `?rows=500` becomes the largest size
+the list offers, `?page=abc` becomes page 1, and a page past the end of the list
+settles on the last page once `totalCount` is in. The address bar is rewritten to
+match, so a copied link never names a place the list cannot be in.
+
+Lists that page a PrimeVue `DataTable` by hand (`PastActivities`) skip
+`<Pagination>` and use `goTo`/`:first="offset"`/`:rows="rows"` themselves.
+
+One paginated list per route: the history entry holds a single place, and the
+keys are not namespaced.
 
 ### Async Queries
 

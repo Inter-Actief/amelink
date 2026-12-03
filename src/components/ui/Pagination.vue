@@ -4,7 +4,7 @@
          buttons assemble themselves in front of the visitor, and on pages that
          hid the bar entirely the footer moved up by its height. -->
     <div
-        v-if="props.loading"
+        v-if="loading"
         class="pagination-loading flex h-[4.5rem] items-center justify-center gap-2"
         aria-hidden="true"
     >
@@ -14,12 +14,12 @@
     <PaginationRoot
         v-else
         class="pagination flex h-[4.5rem] w-full items-center justify-center gap-2"
-        :total="props.totalCount"
-        :items-per-page="limit"
-        :page="page + 1"
+        :total="totalCount"
+        :items-per-page="rows"
+        :page="page"
         :sibling-count="1"
         show-edges
-        @update:page="goTo($event - 1)"
+        @update:page="goTo($event, rows)"
     >
         <PaginationContent v-slot="{ items }" class="w-auto">
             <PaginationFirst class="size-[2.5rem] px-0" :aria-label="$gettext('First page')">
@@ -37,7 +37,7 @@
                 <PaginationItem
                     v-else
                     :value="item.value"
-                    :is-active="item.value === page + 1"
+                    :is-active="item.value === page"
                     class="size-[2.5rem] text-body tabular-nums"
                 />
             </template>
@@ -55,8 +55,8 @@
              dropdown (3.5rem tall, 6.2rem wide, field background, input border),
              because a 1rem-tall control in a 2.7rem bar is what made it look
              like a stray label; the word after it says what the number means. -->
-        <div v-if="rowsPerpageOptions.length > 1" class="flex items-center gap-2">
-            <Select :model-value="String(limit)" @update:model-value="setRows(Number($event))">
+        <div v-if="rowsPerPage.length > 1" class="flex items-center gap-2">
+            <Select :model-value="String(rows)" @update:model-value="setRows(Number($event))">
                 <SelectTrigger
                     class="h-[3.5rem] w-[6.2rem] border-input bg-field px-[0.75rem] py-[0.5rem] text-body dark:bg-field"
                     :aria-label="$gettext('Rows per page')"
@@ -65,12 +65,12 @@
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem
-                        v-for="rows in rowsPerpageOptions"
-                        :key="rows"
-                        :value="String(rows)"
+                        v-for="size in rowsPerPage"
+                        :key="size"
+                        :value="String(size)"
                         class="text-body"
                     >
-                        {{ rows }}
+                        {{ size }}
                     </SelectItem>
                 </SelectContent>
             </Select>
@@ -80,7 +80,6 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MoreHorizontal } from '@lucide/vue'
 import { useGettext } from 'vue3-gettext'
 import {
@@ -101,70 +100,21 @@ import {
     SelectValue,
 } from '@/components/ui/shadcn/select'
 import { Skeleton } from '@/components/ui/shadcn/skeleton'
+import { usePagedList } from '@/composables/pagination'
 
-type RefetchFunction = (params: {
-    limit: number
-    offset: number
-    page?: number
-}) => Promise<any> | void
-
-const props = defineProps<{
-    totalCount: number
-    limit: number
-    rowsPerPage?: Array<number>
-    refetch: RefetchFunction
-    /** Passed explicitly at every call site: the query spread next to it hands
-     *  over the ref that holds it, not the value. */
-    loading?: boolean
-}>()
-
-const emit = defineEmits<{
-    'update:rows': [rows: number]
-}>()
+// Everything comes from usePagedQuery() in the component that renders this list
+// — the page, the page size, the sizes on offer, the count, the loading flag and
+// the move itself — and that is also what keeps the page across a visit to one
+// of the items. There is nothing to pass.
+const { pagination, goTo, loading, totalCount } = usePagedList()
+const { page, rows, offset, rowsPerPage, set } = pagination
 
 const { $gettext } = useGettext()
 
-const limit = ref(props.limit)
-const page = ref(0)
-
-/** Copy, because the prop array must not be mutated. */
-const rowsPerpageOptions = [
-    ...new Set([...(props.rowsPerPage ?? [10, 20, 30, 50]), limit.value]),
-].sort((a, b) => a - b)
-
-const pageCount = computed(() =>
-    Math.max(1, Math.ceil(props.totalCount / Math.max(1, limit.value))),
-)
-
-/** A smaller result set (a new filter) must not leave the visitor on a page
- *  that no longer exists. */
-watch(
-    () => props.totalCount,
-    () => {
-        page.value = Math.min(page.value, pageCount.value - 1)
-    },
-)
-
-function goTo(next: number) {
-    const target = Math.min(Math.max(0, next), pageCount.value - 1)
-
-    if (target === page.value) {
-        return
-    }
-
-    page.value = target
-    props.refetch({ limit: limit.value, offset: limit.value * target })
-}
-
-function setRows(rows: number) {
-    if (rows === limit.value) {
-        return
-    }
-
-    // Watch will refetch
-    limit.value = rows
-    page.value = 0
-    emit('update:rows', rows)
-    props.refetch({ limit: rows, offset: 0 })
+/** A different page size asks a different question, so the list keeps its place
+ *  in the records rather than jumping back to the first page. */
+function setRows(next: number) {
+    const kept = Math.floor(offset.value / Math.max(1, next)) + 1
+    set(kept, next)
 }
 </script>

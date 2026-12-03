@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { formattedDataShort } from '@/functions/functions.ts'
 import { useGettext } from 'vue3-gettext'
 import { Camera, Search, X } from '@lucide/vue'
-import { useQuery } from '@/composables/queries'
+import { usePagedQuery } from '@/composables/queries'
 import PastActivitiesPlaceholder from '../placeholder/PastActivitiesPlaceholder.vue'
 import Pagination from '../ui/Pagination.vue'
 import {
@@ -16,20 +16,17 @@ import {
 } from '@/components/ui/shadcn/table'
 
 const { $gettext } = useGettext()
-const limit = ref(20)
 const searchQuery = ref('')
-const query = useQuery('pastActivities', {
-    limit: limit.value,
-    endDate: new Date(),
-    search: searchQuery.value.trim(),
-})
-const { result, refetch, loading } = query
-const count = computed(() => result.value?.activities?.totalCount)
 
-const loadCounter = ref(0)
-
-query.onResult(() => {
-    loadCounter.value += 1
+// The table has no pager of its own, so <Pagination> drives the list: the page
+// and the page size live in the URL, and the query follows them.
+const { loading, startOver, result } = usePagedQuery('pastActivities', {
+    rows: 20,
+    rowsPerPage: [10, 20, 30, 50, 100],
+    variables: {
+        endDate: new Date(),
+        search: searchQuery.value.trim(),
+    },
 })
 
 const queryItems = computed(() =>
@@ -42,30 +39,15 @@ const queryItems = computed(() =>
     })),
 )
 
-// Typing should not fire a request per keystroke, and a new filter always
-// restarts at the first page.
+// Typing should not fire a request per keystroke, and a new search always
+// starts over from the first page.
 let debounce: ReturnType<typeof setTimeout> | undefined
 watch(searchQuery, (value) => {
     clearTimeout(debounce)
-    debounce = setTimeout(async () => {
-        await refetch({
-            limit: limit.value,
-            offset: 0,
-            endDate: new Date(),
-            search: value.trim(),
-        })
-    }, 300)
+    debounce = setTimeout(() => startOver({ endDate: new Date(), search: value.trim() }), 300)
 })
 
 onBeforeUnmount(() => clearTimeout(debounce))
-
-/** The table is server-paginated, so a page request carries the filter with it. */
-const fetchPage = (params: { limit: number; offset: number }) =>
-    refetch({
-        ...params,
-        endDate: new Date(),
-        search: searchQuery.value.trim(),
-    })
 </script>
 
 <template>
@@ -146,14 +128,7 @@ const fetchPage = (params: { limit: number; offset: number }) =>
             </TableBody>
         </Table>
 
-        <Pagination
-            :key="searchQuery"
-            :loading="loading"
-            :limit="limit"
-            :total-count="count ?? 0"
-            :rows-per-page="[10, 20, 30, 50, 100]"
-            :refetch="fetchPage"
-        />
+        <Pagination />
     </template>
 </template>
 
