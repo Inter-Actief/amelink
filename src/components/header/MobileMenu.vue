@@ -7,6 +7,9 @@
             side="right"
             class="w-[min(88vw,340px)] max-w-none gap-0 overflow-y-auto border-l-0 bg-background p-0 sm:max-w-none [&>button]:hidden"
         >
+            <!-- reka-ui names a dialog through its title; the visible heading here
+                 is the logo, so this one exists for the accessibility tree only. -->
+            <SheetTitle class="sr-only">{{ $gettext('Menu') }}</SheetTitle>
             <div
                 class="flex items-center justify-between gap-3 bg-primary px-3 py-2 text-primary-foreground"
             >
@@ -117,7 +120,7 @@
 </template>
 
 <script setup lang="ts">
-import { Sheet, SheetContent } from '@/components/ui/shadcn/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/shadcn/sheet'
 import { RouterLink, useRoute } from 'vue-router'
 import { useGettext } from 'vue3-gettext'
 import { computed, ref, watch } from 'vue'
