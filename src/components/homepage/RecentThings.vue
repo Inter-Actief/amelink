@@ -133,7 +133,7 @@
                 </div>
 
                 <!-- Queue -->
-                <div class="flex flex-col border-t border-page-tile-border">
+                <div class="flex flex-col">
                     <component
                         :is="item.to ? RouterLink : 'a'"
                         v-for="item in queue"
