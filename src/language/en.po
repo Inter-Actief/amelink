@@ -168,19 +168,19 @@ msgstr "Education"
 
 #: src/components/forms/ContactForm.vue:5
 msgid "Username"
-msgstr ""
+msgstr "Username"
 
 #: src/components/forms/ContactForm.vue:19
 msgid "Submit"
-msgstr ""
+msgstr "Submit"
 
 #: src/components/forms/ContactForm.vue:43
 msgid "Username is required"
-msgstr ""
+msgstr "Username is required"
 
 #: src/components/forms/ContactForm.vue:56
 msgid "Form is submitted."
-msgstr ""
+msgstr "Form is submitted."
 
 #: src/components/header/Header.vue:29
 msgid "Main"
@@ -202,7 +202,7 @@ msgstr "Open maps"
 
 #: src/components/header/MobileMenu.vue:12
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: src/components/header/MobileMenu.vue:20
 msgid "Close menu"
@@ -214,7 +214,7 @@ msgstr "Sign-in"
 
 #: src/components/header/UserButton.vue:16
 msgid "Account"
-msgstr ""
+msgstr "Account"
 
 #: src/components/header/UserButton.vue:25
 msgid "Logout"
@@ -360,7 +360,7 @@ msgstr "Our committees"
 #: src/views/committees/SingleCommitteeView.vue:3
 #: src/views/companies/CompanyView.vue:33 src/views/videos/VideoView.vue:32
 msgid "Loading"
-msgstr ""
+msgstr "Loading"
 
 #: src/views/committees/SingleCommitteeView.vue:5
 msgid "We could not find this committee."
