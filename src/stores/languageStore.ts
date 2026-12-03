@@ -22,6 +22,9 @@ export const useLanguageStore = defineStore('languageStore', () => {
 
         // Set the current language in gettext
         gettext.current = currentLanguage.value
+        // <html lang> decides how a screen reader pronounces the page, and it is baked into
+        // index.html as "en"; without this a Dutch page is still announced as English.
+        document.documentElement.lang = currentLanguage.value
 
         // Set language to apollo
         await setLanguage(currentLanguage.value)
@@ -47,6 +50,7 @@ export const useLanguageStore = defineStore('languageStore', () => {
             // Set language in store
             gettext.current = lang
             currentLanguage.value = lang
+            document.documentElement.lang = lang
 
             await apolloClient.refetchQueries({
                 include: 'active',
