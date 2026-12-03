@@ -40,7 +40,7 @@
                     </div>
                 </div>
             </CardHeader>
-            <CardContent :class="props.flush ? 'p-0' : 'px-4 py-4'">
+            <CardContent :class="props.flush ? 'p-0' : (props.pageBg ? 'px-0 py-4' : 'px-4 py-4')">
                 <slot name="content" />
             </CardContent>
         </Card>
