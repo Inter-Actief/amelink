@@ -80,7 +80,7 @@ const router = createRouter({
             name: 'contact',
             component: () => import('@/views/pages/PageView.vue'),
             props: {
-                id: 7,
+                id: '7',
                 slug: 'contact',
             },
         },
