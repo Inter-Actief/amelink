@@ -3,7 +3,7 @@ name: amelink
 description: >-
   Work on the Amelink Vue 3 frontend for the Inter-Actief student association.
   Use this skill when modifying UI components, adding GraphQL queries, changing
-  routing, styling with Tailwind/PrimeVue, or adjusting i18n/auth. It provides
+  routing, styling with Tailwind/shadcn, or adjusting i18n/auth. It provides
   the conventions, file patterns, and gotchas specific to this codebase.
 license: MIT
 metadata:
@@ -18,16 +18,16 @@ Amelink is a Vue 3 + TypeScript SPA that renders content from a GraphQL API
 
 ## Quick Orientation
 
-| Layer | Tech | Key Files |
-|-------|------|-----------|
-| Framework | Vue 3 (Composition API, `<script setup>`) | `src/main.ts`, `src/App.vue` |
-| Build | Vite 6 | `vite.config.ts` |
-| Styles | Tailwind CSS v4 + PrimeVue 4 (`iaPreset`) | `src/styles/themePreset.ts`, `src/styles/style.css` |
-| Data | Apollo Client 3 + GraphQL Codegen | `src/apollo.ts`, `src/queries/queries.gql`, `src/gql/` |
-| State | Pinia (4 stores) | `src/stores/` |
-| Auth | OpenID Connect (`oidc-client-ts`, PKCE) | `src/stores/oidcStore.ts` |
-| i18n | Gettext (`vue3-gettext`) | `src/language/*.po`, `src/gettext.ts` |
-| Icons | Lucide Vue | `@lucide/vue` |
+| Layer     | Tech                                      | Key Files                                                               |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| Framework | Vue 3 (Composition API, `<script setup>`) | `src/main.ts`, `src/App.vue`                                            |
+| Build     | Vite 6                                    | `vite.config.ts`                                                        |
+| Styles    | Tailwind CSS v4 + shadcn/ui (shadcn-vue)  | `src/components/ui/shadcn/`, `src/styles/tokens.css`, `components.json` |
+| Data      | Apollo Client 3 + GraphQL Codegen         | `src/apollo.ts`, `src/queries/queries.gql`, `src/gql/`                  |
+| State     | Pinia (4 stores)                          | `src/stores/`                                                           |
+| Auth      | OpenID Connect (`oidc-client-ts`, PKCE)   | `src/stores/oidcStore.ts`                                               |
+| i18n      | Gettext (`vue3-gettext`)                  | `src/language/*.po`, `src/gettext.ts`                                   |
+| Icons     | Lucide Vue                                | `@lucide/vue`                                                           |
 
 ## First-Time Setup
 
@@ -51,17 +51,22 @@ Amelink is a Vue 3 + TypeScript SPA that renders content from a GraphQL API
 ## Before You Edit
 
 1. **Generate types**: If you add or change GraphQL operations, run:
+
    ```bash
    yarn codegen
    ```
+
    This updates `src/gql/` from `src/queries/queries.gql`.
+
    > If you get TLS/certificate errors against a self-signed GraphQL server,
    > run: `NODE_TLS_REJECT_UNAUTHORIZED=0 yarn codegen` as a one-off workaround.
 
 2. **Regenerate translations** (if adding new `$gettext(...)` strings):
+
    ```bash
    yarn gettext:extract && yarn gettext:compile
    ```
+
    > **Important**: Before pushing a PR that introduces new `$gettext(...)`
    > strings, always run `yarn gettext:extract`. Otherwise those strings won't
    > be picked up for translation (via Weblate). Missing extraction is a
@@ -87,6 +92,7 @@ import { useQuery } from '@vue/apollo-composable'
 ```
 
 Steps for adding a new query:
+
 1. Add the operation to `src/queries/queries.gql`.
 2. Run `yarn codegen`.
 3. Import the generated document in `src/composables/queries.ts` and register
@@ -107,19 +113,79 @@ query PastActivities($limit: Int, $offset: Int) {
     ...
 ```
 
-In the component, keep the `perpage` count in a ref and pass the `query`
-object straight into the `<Pagination>` component via `v-bind`:
+A paginated list is one call. `usePagedQuery(key, { rows, rowsPerPage?,
+variables? })` from `@/composables/queries` pages the query for you and provides
+what `<Pagination>` needs, so the bar itself is empty in the template:
 
 ```ts
-const perpage = ref(10)
-const query = useQuery('pastActivities', { limit: perpage.value })
-const queryResults = computed(() => result.value?.activities)
+const { rows, loading, result } = usePagedQuery('videos', { rows: 20 })
+const videos = computed(() => result.value?.videos?.results?.filter(Boolean) ?? [])
 ```
 
 ```vue
-<Pagination v-if="totalCount" v-bind="query" :totalCount="totalCount!"
-  :limit="perpage" />
+<TileCard v-for="_ in rows" loading />
+<!-- skeleton count matches the page -->
+<Pagination />
 ```
+
+There is nothing to pass it: the page, the page size, the page sizes on offer,
+the count, the loading flag and the move come from the enclosing `usePagedQuery`
+(Vue `provide`/`inject`). Calling `<Pagination>` outside one throws with that
+instruction. A list with its own page sizes says so once, next to its row count:
+`usePagedQuery('upcomingActivities', { rows: 6, rowsPerPage: [6, 10] })`.
+
+The count is the connection's `totalCount`, found by reading the query document
+for the one field that selects it — not `results.length`, which is only the page.
+Nothing has to be passed for it, and a query whose connection is unclear throws
+at setup rather than counting the wrong list.
+
+Where the list stands is in the **URL query**: `?page=3&rows=10`. That is what
+makes the back button work: paginate to page 3, open an item, press back, and the
+list is still on page 3 — the URL decides, before the query runs, so there is no
+flash of page 1. Reload and a copied link work as well. `usePagination` writes
+with `router.replace`, so turning pages does not pile up history entries; the
+first page and the list's own page size are simply left out of the URL.
+
+Two things in the app exist for that, and both break if you undo them:
+
+1. `<RouterView>` is keyed on `viewKey` in `App.vue`, which is the location with
+   the pagination params stripped. Keying on `fullPath` would remount the whole view
+   on every page turn — dropping whatever the visitor set up in it (a filter, a
+   search) and refetching from the first page.
+2. `scrollBehavior` in `router/index.ts` returns `false` when the only change is
+   the pagination params, otherwise a `replace` on a long list scrolls it back to
+   the top.
+
+Changing the page size keeps the record the visitor was on (same offset, counted
+in the new page size), which is why the page number in the URL can jump: from
+page 3 at 20 rows to `?page=5&rows=10`.
+
+The list knows two moves, and a view only says what happened:
+
+```ts
+// a filter or a search changed what the list holds
+watch(type, (value) => startOver({ type: value }))
+
+// a table with its own pager (`PastActivities`)
+const onPage = (event: DataTablePageEvent) => goTo(event.page + 1, event.rows)
+```
+
+`startOver(variables?)` goes back to the first page, keeps the page size the
+visitor picked, and refetches with those variables merged into the query's own.
+`goTo(page, rows)` is what `<Pagination>` calls; it handles the page-size case by
+keeping the record, not the page number. Both only move the place — the query
+follows the URL, so nothing has to call `refetch`.
+
+The page in the URL is not trusted blindly: `?rows=500` becomes the largest size
+the list offers, `?page=abc` becomes page 1, and a page past the end of the list
+settles on the last page once `totalCount` is in. The address bar is rewritten to
+match, so a copied link never names a place the list cannot be in.
+
+Lists that page a PrimeVue `DataTable` by hand (`PastActivities`) skip
+`<Pagination>` and use `goTo`/`:first="offset"`/`:rows="rows"` themselves.
+
+One paginated list per route: the history entry holds a single place, and the
+keys are not namespaced.
 
 ### Async Queries
 
@@ -143,9 +209,11 @@ Wrap the whole `<script setup>` in a parent `<Suspense>` boundary when using
 ## Apollo Client Architecture (`src/apollo.ts`)
 
 Link chain (order matters):
+
 ```
 loadingLink → authLink → errorLink → httpLink
 ```
+
 - `loadingLink`: increments a counter in `loadingStore` for the global progress bar.
 - `authLink`: injects `authorization: JWT <id_token>` from the OIDC store.
 - `errorLink`: shows toast errors via `showError()` and decrements loading state.
@@ -163,8 +231,12 @@ can drift. `router.afterEach()` has a 3-second safety reset.
 - **UI primitives**: `Content.vue` (section wrapper), `SectionCard.vue` (the
   blue section bar: `name` prop is the title, `#info` slot takes a link or a
   filter, `#content` the body), `TileCard.vue` (**the** card — do not hand-build
-  card markup), `EpaButton.vue` (legacy button — prefer PrimeVue `Button` for
-  new work).
+  card markup), `EpaButton.vue` (legacy button — prefer the shadcn `Button` for
+  new work). The generic primitives live in `src/components/ui/shadcn/`
+  (button, card, input, select, table, skeleton, sheet, breadcrumb, pagination,
+  dropdown menu, progress, carousel, sonner, spinner); add more with
+  `npx shadcn-vue@latest add <name>`, and change one in place rather than
+  wrapping it.
 - **One card**: `TileCard` covers photo tiles, logo wells (`aspect="logo"`) and
   media-less text tiles, and renders its own skeletons (`loading`). It is the
   whole link, so a footer action is a `span`, never a nested button. Its layout
@@ -177,8 +249,9 @@ can drift. `router.afterEach()` has a 3-second safety reset.
   `skeleton-lines`, `skeleton-title-lines`). Bar heights are rendered line
   boxes, not font sizes — body text has an inherited 22.3px line height at the
   9.6px root, so a `2rem` bar is ~7px short per line. Reserve the aspect box on
-  a wrapper and let `Skeleton height="100%"` fill it; a `Skeleton` with an
-  aspect class renders at PrimeVue's inline `height: 1rem`.
+  a wrapper and let the `Skeleton` fill it (`class="h-full"`). `Skeleton` is a
+  shadcn primitive and takes only `class`; a `height="…"` prop is ignored and
+  leaves a zero-height bar.
   `PlaceholderText` and `PastActivitiesPlaceholder` cover prose and the past
   activities table.
 - **Images**: use `AppImage.vue` — it resolves `imageSrc()`, attaches
@@ -196,11 +269,24 @@ answer a design question with prose or an ASCII sketch.
 
 - **Tailwind CSS v4** is primary. Global utilities and custom variants are in
   `src/styles/style.css`.
-- **PrimeVue** components are themed via the custom preset `iaPreset` in
-  `src/styles/themePreset.ts`. It extends the Lara preset with Inter-Actief
-  colors (primary `#1d428a`, emphasize `#43c7ff`).
-- PrimeVue uses CSS layer ordering so Tailwind can override it:
-  `theme, base, primevue, components, utilities`.
+- **shadcn/ui** primitives are vendored, plain Tailwind components in
+  `src/components/ui/shadcn/`. `components.json` holds the registry config
+  (`aliases.ui` → `@/components/ui/shadcn`). Customise a primitive in place;
+  its defaults already use our type tokens (`text-body`, `text-meta`) because
+  the registry's `text-sm` renders at 8.4px at the 60% root.
+- There is no component CSS layer to defeat: a primitive and a call-site class
+  are both Tailwind utilities, and `cn` from `@/lib/utils` makes the call site
+  win — as long as the primitive's default is a **plain** utility. `dark:` and
+  `data-[…]:` variants outrank a plain class (they add an attribute selector), so
+  a `data-[size=default]:h-9` can never be overridden by `h-[3.5rem]`; primitives
+  here use plain `h-9`/`h-8` for that reason. `class="…"` on `<Card>` or
+  `<Button>` is otherwise enough — no `:pt`, no `!important`.
+- `cn` is `tailwind-merge` **with our five semantic sizes registered as the
+  `font-size` group**. Without that, every `text-*` counts as one group and only
+  the last survives: `text-meta text-foreground` would drop one of them, which is
+  what made the company page's navy button carry `text-foreground`. A component
+  added by `npx shadcn-vue add` imports `cn` from the `cn` package — change it to
+  `@/lib/utils`.
 - Dark mode toggles the `.dark` class on `<html>`. Use `@custom-variant dark`
   in Tailwind.
 - **Avoid** adding styles to `src/styles/style_old.scss` — it is legacy.
@@ -214,6 +300,59 @@ below body copy (`text-2xl` is 14.4px). Size text with the tokens from the
 `text-meta` 13.4px. `src/styles/fonts.css` maps `h1`–`h4` onto the same tokens
 but is unlayered, so resizing a heading element with a utility needs the
 important modifier (`text-card-title!`).
+
+Every size in the app is one of those five tokens. The only things allowed off
+the scale are glyph sizes on icon buttons. Card kickers, dates and type labels
+are `text-meta` **in sentence case**: there is no `uppercase` or
+`tracking-[…]` utility left in `src/`, because a second, smaller, all-caps step
+below `meta` was the main source of the "fonts all over the place" complaint.
+
+`src/styles/variables.css` only holds values something actually reads (content
+width, radius, font family/base size, `--paragraph-spacing`). Colours come from
+`src/styles/tokens.css`; a second palette or a second spacing scale in those
+files is a bug, not a convenience.
+
+### Colour and Spacing
+
+Every colour is a semantic token from `src/styles/tokens.css`, mapped onto a
+Tailwind colour by the `@theme inline` block in `style.css`: `bg-background` /
+`text-foreground`, `bg-card`, `bg-popover`, `bg-muted` /
+`text-muted-foreground`, `bg-accent`, `border-border`, `border-input`,
+`bg-primary` / `text-primary-foreground`, and our own page layers
+`bg-page-highlight` / `bg-page-tile` / `border-page-tile-border` /
+`bg-page-logo-plate`, plus `bg-field` and `bg-skeleton`.
+The loading bar is the clearest case of that escape hatch: `--skeleton` has
+three steps (`--skeleton` on the page/card, `--skeleton-tile` on a navy tile,
+`--skeleton-primary` on the navy section bar) and the host redefines the token
+(`class="[--skeleton:var(--skeleton-tile)]"`), so every `Skeleton` inside it —
+siblings, slots, nested placeholders — follows the surface it was dropped on
+without being told.
+No surface, border or muted-text colour in `src/` carries a `dark:` variant any
+more: if a spot needs a different colour at night, the token flips. Two
+exceptions survive, both for legibility: the brand accent
+(`text-primary` + `dark:text-primary-300`, since the navy is unreadable at
+night) and `TileCard`'s redefinition of `--muted-foreground` for its own darker
+tile. That redefinition is the allowed escape hatch — a component may re-point a
+token for its subtree, never a literal `text-slate-500`. No fallback hexes in
+`var()`: the token always exists.
+
+Tailwind `slate`/`white`/`black` are reserved for text and scrims _over
+photographs_: hero scrim, mobile-menu caption, video letterbox.
+
+Spacing is the `0.25rem` scale (`1rem = 9.6px`). Page gutter `px-6 md:px-10`,
+card padding `1rem`, grid gaps `gap-3`/`gap-4`. Box rhythm takes a scale step
+rather than an arbitrary `p-[1.2rem]`; a measured one-off keeps its value and
+says why in a comment (`PlaceholderText`'s line-box gap is the example).
+(`--paragraph-spacing: 1.1rem` is the rich-text rhythm, not a box padding.)
+
+Rounding is one value, `4px` (`--border-radius`). The whole Tailwind
+`rounded-*` scale is pinned to it, so a call site writes `rounded` and nothing
+else. Square edges are for surfaces glued to a
+parent (header dropdown, table under a section bar, media flush to a compact
+tile); `rounded-full` is only for real circles and pills, never for a square
+icon button. Media inside a 1px border uses
+`rounded-t-[calc(var(--border-radius)-1px)]` so it follows the inner curve.
+If a `rounded-[…]` arbitrary value appears in a diff, the token is missing.
 
 The underline exists once: `.link` in `src/styles/main.css` slides an `::after`
 bar in with `scaleX(0) → scaleX(1)`. Markdown links use `.text a` in
@@ -249,7 +388,7 @@ kind of `class="link"` caller).
   ```vue
   <script setup lang="ts">
   import { useGettext } from 'vue3-gettext'
-  const { $gettext } = useGettext();
+  const { $gettext } = useGettext()
   </script>
   <template>
     <h2>{{ $gettext('Past activities') }}</h2>
@@ -268,6 +407,7 @@ browser. The build uses `vite-plugin-env-runtime` to emit `config.js` for
 runtime access without rebuild.
 
 Key variables:
+
 - `VITE_AMELIE_GRAPHQL_API` — GraphQL endpoint
 - `VITE_AMELIE_MEDIA_URL` — CDN/media prefix for images
 - `VITE_OIDC_CLIENT`, `VITE_OIDC_URL`, `VITE_OIDC_SCOPE` — OIDC config
@@ -305,6 +445,20 @@ Key variables:
    you add a large new dependency, consider adding it to the chunking strategy.
 7. **CKEditor**: Bundled as a single chunk (`ckeditor`). If you touch editor
    config, verify the build chunk does not bloat.
+8. **There is no component auto-import.** Every component used in a template must
+   be imported in that file's `<script setup>`. A missing import does not fail
+   the build or `vue-tsc`: Vue renders the tag as a plain HTML element, so
+   `<Button>` silently becomes an unstyled native `<button>` (the company page's
+   “Website” link did nothing) and `<Content>` loses the page gutter. After any
+   component work run:
+
+   ```bash
+   yarn check:template-imports
+   ```
+
+   `scripts/check-template-imports.mjs` reads only the `<script>` blocks — a
+   naive “does the name appear after `<script`” test includes the template in
+   script-first files and silently passes.
 
 ## File Map for Quick Reference
 
@@ -337,12 +491,13 @@ src/
 
 The repo uses **Prettier** + **ESLint** with the following conventions:
 
-| Tool | Config | Notes |
-|------|--------|-------|
-| Prettier | `.prettierrc.json` | `semi: false`, `singleQuote: true`, `printWidth: 100` |
-| ESLint | `eslint.config.ts` | Vue flat/essential, vue-ts recommended, vitest for `__tests__` |
+| Tool     | Config             | Notes                                                          |
+| -------- | ------------------ | -------------------------------------------------------------- |
+| Prettier | `.prettierrc.json` | `semi: false`, `singleQuote: true`, `printWidth: 100`          |
+| ESLint   | `eslint.config.ts` | Vue flat/essential, vue-ts recommended, vitest for `__tests__` |
 
 Run before committing:
+
 ```bash
 yarn format
 # yarn lint is currently broken, see below
@@ -353,6 +508,7 @@ yarn format
 > can rewrite files before failing. `yarn type-check` is the working gate.
 
 ESLint intentionally disables these rules:
+
 - `no-unused-vars` / `@typescript-eslint/no-unused-vars` — off
 - `@typescript-eslint/no-explicit-any` — off
 
@@ -397,6 +553,7 @@ git push -u origin <topic-branch>
 ```
 
 Before submission:
+
 - Check the title and description against the checklist above.
 - Inspect the diff for secrets, `.env.local` files, or private details.
 - Verify `yarn type-check` and `yarn lint` pass.
@@ -426,11 +583,11 @@ whether the PR still belongs in the product.
 
 ### Disposition
 
-| Verdict | When to use |
-|---------|-------------|
-| **MODERNIZE** | The goal is still useful and the implementation shape is still right. Rebase, resolve conflicts, test, update. |
-| **REWORK** | The goal is still useful, but a mechanical rebase would preserve the wrong implementation. Explain the smallest credible rewrite. Stop before pushing unless the user also asked for rework. |
-| **CLOSE** | The PR is superseded, obsolete, directionally wrong, or no longer worth its cost. Cite concrete evidence. Do not rebase an obsolete branch. |
+| Verdict       | When to use                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MODERNIZE** | The goal is still useful and the implementation shape is still right. Rebase, resolve conflicts, test, update.                                                                               |
+| **REWORK**    | The goal is still useful, but a mechanical rebase would preserve the wrong implementation. Explain the smallest credible rewrite. Stop before pushing unless the user also asked for rework. |
+| **CLOSE**     | The PR is superseded, obsolete, directionally wrong, or no longer worth its cost. Cite concrete evidence. Do not rebase an obsolete branch.                                                  |
 
 ### Steps for MODERNIZE
 
@@ -450,7 +607,8 @@ whether the PR still belongs in the product.
 ### What changed around it?
 
 Before deciding, inspect commits added to the base branch since the PR
- diverged. Ask:
+diverged. Ask:
+
 - Has the same problem already been solved?
 - Did APIs, types, schemas, or architectural boundaries change?
 - Would landing this restore old behavior or create two ways to do the same thing?

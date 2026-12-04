@@ -52,71 +52,68 @@ msgstr "Costs"
 msgid "Free"
 msgstr "Free"
 
-#: src/components/activities/OverviewActivities.vue:41
-msgid "There are no activities yet."
-msgstr ""
-
-#: src/components/activities/PastActivities.vue:84
-#: src/components/activities/PastActivities.vue:85
+#: src/components/activities/PastActivities.vue:69
+#: src/components/activities/PastActivities.vue:70
 msgid "Zoek activiteiten"
 msgstr "Search activities"
 
-#: src/components/activities/PastActivities.vue:91
+#: src/components/activities/PastActivities.vue:76
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/components/activities/PastActivities.vue:116
-#: src/components/activities/UpcomingActivities.vue:14
-#: src/components/placeholder/PastActivitiesPlaceholder.vue:16
+#: src/components/activities/PastActivities.vue:93
+#: src/components/activities/UpcomingActivities.vue:15
+#: src/components/placeholder/PastActivitiesPlaceholder.vue:6
 msgid "Date"
 msgstr "Date"
 
-#: src/components/activities/PastActivities.vue:119
-#: src/components/activities/UpcomingActivities.vue:16
-#: src/components/placeholder/PastActivitiesPlaceholder.vue:24
+#: src/components/activities/PastActivities.vue:96
+#: src/components/activities/UpcomingActivities.vue:17
+#: src/components/placeholder/PastActivitiesPlaceholder.vue:9
 msgid "Activity"
 msgstr "Activity"
 
-#: src/components/activities/PastActivities.vue:137
+#: src/components/activities/PastActivities.vue:100
+#: src/components/activities/PastActivities.vue:123
+#: src/components/placeholder/PastActivitiesPlaceholder.vue:13
 msgid "Photos"
 msgstr "Photos"
 
-#: src/components/activities/PhotosActivities.vue:6
-#: src/components/activities/PhotosActivities.vue:44
-msgid "Go to activity"
-msgstr "Go to activity"
+#: src/components/activities/PhotosActivities.vue:5
+msgid "We could not find this activity."
+msgstr "We could not find this activity."
 
-#: src/components/activities/PhotosActivities.vue:85
-#, fuzzy
-msgid "Photo by "
-msgstr "Photos"
-
-#: src/components/activities/PhotosActivities.vue:85
-msgid "If you want to have this photo removed, please contact the board"
-msgstr ""
-
-#: src/components/activities/UpcomingActivities.vue:6
-#: src/components/activities/UpcomingActivitiesCards.vue:2
-msgid "Upcoming Activities"
-msgstr "Upcoming Activities"
-
-#: src/components/activities/UpcomingActivities.vue:8
+#: src/components/activities/PhotosActivities.vue:7
+#: src/components/activities/UpcomingActivities.vue:9
 #: src/components/activities/UpcomingActivitiesCards.vue:5
 msgid "View all activities"
 msgstr "View all activities"
 
-#: src/components/activities/UpcomingActivities.vue:15
+#: src/components/activities/PhotosActivities.vue:46
+msgid "Go to activity"
+msgstr "Go to activity"
+
+#: src/components/activities/PhotosActivities.vue:88
+#, fuzzy
+msgid "Photo by "
+msgstr "Photos"
+
+#: src/components/activities/PhotosActivities.vue:88
+msgid "If you want to have this photo removed, please contact the board"
+msgstr ""
+
+#: src/components/activities/UpcomingActivities.vue:7
+#: src/components/activities/UpcomingActivitiesCards.vue:2
+msgid "Upcoming Activities"
+msgstr "Upcoming Activities"
+
+#: src/components/activities/UpcomingActivities.vue:16
 msgid "Type"
 msgstr "Type"
 
-#: src/components/activities/UpcomingActivities.vue:46
+#: src/components/activities/UpcomingActivities.vue:47
 msgid "Enroll now!"
 msgstr "Enroll now!"
-
-#: src/components/activities/UpcomingActivitiesCards.vue:61
-#, fuzzy
-msgid "There are no upcoming activities."
-msgstr "Upcoming Activities"
 
 #: src/components/footer/Footer.vue:7
 msgid "footer.text"
@@ -160,12 +157,12 @@ msgid "Activities"
 msgstr "Activities"
 
 #: src/components/footer/Footer.vue:68
-#: src/components/homepage/RecentThings.vue:388
+#: src/components/homepage/RecentThings.vue:382
 #: src/components/news/OverviewNews.vue:2
 msgid "News"
 msgstr "News"
 
-#: src/components/footer/Footer.vue:72 src/views/pages/PublicationView.vue:27
+#: src/components/footer/Footer.vue:72 src/views/pages/PublicationView.vue:42
 msgid "Publications"
 msgstr "Publications"
 
@@ -173,33 +170,57 @@ msgstr "Publications"
 msgid "Education"
 msgstr "Education"
 
-#: src/components/header/Header.vue:27
+#: src/components/forms/ContactForm.vue:5
+msgid "Username"
+msgstr "Username"
+
+#: src/components/forms/ContactForm.vue:19
+msgid "Submit"
+msgstr "Submit"
+
+#: src/components/forms/ContactForm.vue:43
+msgid "Username is required"
+msgstr "Username is required"
+
+#: src/components/forms/ContactForm.vue:56
+msgid "Form is submitted."
+msgstr "Form is submitted."
+
+#: src/components/header/Header.vue:29
 msgid "Main"
 msgstr ""
 
-#: src/components/header/Header.vue:105 src/components/header/Header.vue:106
-#: src/components/header/MobileMenu.vue:108
+#: src/components/header/Header.vue:95 src/components/header/Header.vue:96
+#: src/components/header/MobileMenu.vue:109
 msgid "Old website"
 msgstr "Old website"
 
-#: src/components/header/Header.vue:112 src/components/header/Header.vue:148
+#: src/components/header/Header.vue:106 src/components/header/Header.vue:142
 msgid "Become a member"
 msgstr "Become a member"
 
-#: src/components/header/Header.vue:122 src/components/header/Header.vue:138
+#: src/components/header/Header.vue:114 src/components/header/Header.vue:128
 #, fuzzy
 msgid "Open menu"
 msgstr "Open maps"
 
-#: src/components/header/MobileMenu.vue:19
+#: src/components/header/MobileMenu.vue:12
+msgid "Menu"
+msgstr "Menu"
+
+#: src/components/header/MobileMenu.vue:20
 msgid "Close menu"
 msgstr ""
 
-#: src/components/header/UserButton.vue:6
+#: src/components/header/UserButton.vue:9
 msgid "Sign-in"
 msgstr "Sign-in"
 
-#: src/components/header/UserButton.vue:38
+#: src/components/header/UserButton.vue:16
+msgid "Account"
+msgstr "Account"
+
+#: src/components/header/UserButton.vue:25
 msgid "Logout"
 msgstr ""
 
@@ -207,34 +228,30 @@ msgstr ""
 msgid "Recent items"
 msgstr ""
 
-#: src/components/homepage/RecentThings.vue:177
+#: src/components/homepage/RecentThings.vue:173
 msgid "There is nothing new yet."
 msgstr ""
 
-#: src/components/homepage/RecentThings.vue:390
+#: src/components/homepage/RecentThings.vue:384
 #, fuzzy
 msgid "Publication"
 msgstr "Publications"
 
-#: src/components/homepage/RecentThings.vue:391
+#: src/components/homepage/RecentThings.vue:385
 msgid "Video"
 msgstr ""
 
-#: src/components/homepage/RecentThings.vue:395
+#: src/components/homepage/RecentThings.vue:389
 msgid "Read news article"
 msgstr ""
 
-#: src/components/homepage/RecentThings.vue:397
+#: src/components/homepage/RecentThings.vue:391
 #, fuzzy
 msgid "Open publication"
 msgstr "Publications"
 
-#: src/components/homepage/RecentThings.vue:398
+#: src/components/homepage/RecentThings.vue:392
 msgid "Go to video page"
-msgstr ""
-
-#: src/components/news/OverviewNews.vue:32
-msgid "There is no news yet."
 msgstr ""
 
 #: src/components/photos/PicturesBy.vue:3
@@ -247,8 +264,43 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
+#: src/components/ui/Pagination.vue:25
+#, fuzzy
+msgid "First page"
+msgstr "First"
+
+#: src/components/ui/Pagination.vue:28
+#, fuzzy
+msgid "Previous page"
+msgstr "Previous"
+
+#: src/components/ui/Pagination.vue:35
+#, fuzzy
+msgid "More pages"
+msgstr "News page"
+
+#: src/components/ui/Pagination.vue:45
+#, fuzzy
+msgid "Next page"
+msgstr "News page"
+
+#: src/components/ui/Pagination.vue:48
+#, fuzzy
+msgid "Last page"
+msgstr "News page"
+
+#: src/components/ui/Pagination.vue:62
+#, fuzzy
+msgid "Rows per page"
+msgstr "News page"
+
+#: src/components/ui/Pagination.vue:77
+#, fuzzy
+msgid "per page"
+msgstr "News page"
+
 #: src/components/ui/PinnedBadge.vue:7 src/components/ui/PinnedBadge.vue:8
-#: src/components/ui/TileCard.vue:19 src/components/ui/TileCard.vue:20
+#: src/components/ui/TileCard.vue:17 src/components/ui/TileCard.vue:18
 msgid "Pinned"
 msgstr ""
 
@@ -268,23 +320,23 @@ msgstr ""
 msgid "Use system theme"
 msgstr ""
 
-#: src/components/ui/TileCard.vue:217
+#: src/components/ui/TileCard.vue:218
 msgid "Read more"
 msgstr "Read more"
 
-#: src/functions/functions.ts:79
+#: src/functions/functions.ts:97
 msgid "%{weekday} %{month} %{day}%{ordinal} %{year}"
 msgstr "%{weekday} %{month} %{day}%{ordinal} %{year}"
 
-#: src/views/404.vue:13
+#: src/views/404.vue:14
 msgid "404, not found!"
 msgstr "404, not found!"
 
-#: src/views/404.vue:14
+#: src/views/404.vue:15
 msgid "We could not find the following page: "
 msgstr "We could not find the following page: "
 
-#: src/views/404.vue:16
+#: src/views/404.vue:19
 msgid "Back to home"
 msgstr "Back to home"
 
@@ -309,6 +361,11 @@ msgstr "Return to overview"
 msgid "Our committees"
 msgstr "Our committees"
 
+#: src/views/committees/SingleCommitteeView.vue:3
+#: src/views/companies/CompanyView.vue:33 src/views/videos/VideoView.vue:32
+msgid "Loading"
+msgstr "Loading"
+
 #: src/views/committees/SingleCommitteeView.vue:5
 msgid "We could not find this committee."
 msgstr "We could not find this committee."
@@ -326,31 +383,27 @@ msgstr "Committee information"
 msgid "Committee members"
 msgstr "Committee members"
 
-#: src/views/committees/SingleCommitteeView.vue:121
+#: src/views/committees/SingleCommitteeView.vue:123
 msgid "This committee does not have a description"
 msgstr "This committee does not have a description"
 
-#: src/views/companies/CompaniesView.vue:24
+#: src/views/companies/CompaniesView.vue:20
 msgid "Companies"
 msgstr "Companies"
 
-#: src/views/companies/CompaniesView.vue:52
-msgid "There are no companies yet."
-msgstr ""
-
-#: src/views/companies/CompanyView.vue:33
+#: src/views/companies/CompanyView.vue:35
 msgid "We could not find this company."
 msgstr "We could not find this company."
 
-#: src/views/companies/CompanyView.vue:36
+#: src/views/companies/CompanyView.vue:38
 msgid "View all companies"
 msgstr "View all companies"
 
-#: src/views/companies/CompanyView.vue:41
+#: src/views/companies/CompanyView.vue:43
 msgid "Company profile"
 msgstr "Company profile"
 
-#: src/views/companies/CompanyView.vue:61
+#: src/views/companies/CompanyView.vue:74
 msgid "Website"
 msgstr "Website"
 
@@ -358,44 +411,40 @@ msgstr "Website"
 msgid "Information"
 msgstr "Information"
 
-#: src/views/pages/PublicationView.vue:33
-#: src/views/pages/PublicationView.vue:38
-msgid "Filter..."
-msgstr ""
-
-#: src/views/pages/PublicationView.vue:76
+#: src/views/pages/PublicationView.vue:47
 #, fuzzy
-msgid "There are no publications yet."
+msgid "Filter publications"
 msgstr "Publications"
+
+#: src/views/pages/PublicationView.vue:52
+#, fuzzy
+msgid "All types"
+msgstr "View all news"
 
 #: src/views/pages/SearchView.vue:3
 msgid "Search Results for:"
 msgstr ""
 
-#: src/views/videos/VideosView.vue:21
+#: src/views/videos/VideosView.vue:17
 msgid "Videos"
 msgstr ""
 
-#: src/views/videos/VideosView.vue:51
-msgid "There are no videos yet."
-msgstr ""
-
-#: src/views/videos/VideoView.vue:33
+#: src/views/videos/VideoView.vue:34
 #, fuzzy
 msgid "We could not find this video."
 msgstr "We could not find this committee."
 
-#: src/views/videos/VideoView.vue:36
+#: src/views/videos/VideoView.vue:37
 #, fuzzy
 msgid "View all videos"
 msgstr "View all news"
 
-#: src/views/videos/VideoView.vue:53
+#: src/views/videos/VideoView.vue:54
 #, fuzzy
 msgid "Description"
 msgstr "Association"
 
-#: src/views/videos/VideoView.vue:62
+#: src/views/videos/VideoView.vue:63
 #, fuzzy
 msgid "Return to videos"
 msgstr "Return to overview"
@@ -417,15 +466,8 @@ msgstr "Return to overview"
 #~ msgid "News & Announcements"
 #~ msgstr "News & Announcements"
 
-#~ msgid "News page"
-#~ msgstr "News page"
-
 #~ msgid "Activities you don't want to miss"
 #~ msgstr "Activities you don't want to miss"
-
-#, fuzzy
-#~ msgid "All news"
-#~ msgstr "View all news"
 
 #~ msgid "Home"
 #~ msgstr "Home"
@@ -541,14 +583,8 @@ msgstr "Return to overview"
 #~ msgid "Send"
 #~ msgstr "Send"
 
-#~ msgid "First"
-#~ msgstr "First"
-
 #~ msgid "Last"
 #~ msgstr "Last"
-
-#~ msgid "Previous"
-#~ msgstr "Previous"
 
 #~ msgid "Next"
 #~ msgstr "Next"

@@ -1,4 +1,9 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {
+    createRouter,
+    createWebHistory,
+    type LocationQuery,
+    type RouteLocationNormalizedLoaded,
+} from 'vue-router'
 import { useOidcStore } from '@/stores/oidcStore'
 import HomePage from '@/views/pages/HomeView.vue'
 import Page from '@/views/pages/PageView.vue'
@@ -7,12 +12,40 @@ import SingleActivities from '@/views/activities/SingleActivites.vue'
 import ActivitiesPhotosView from '@/views/activities/ActivitiesPhotosView.vue'
 import SingleCommittee from '@/views/committees/SingleCommitteeView.vue'
 import { useLoadingStore } from '@/stores/loadingStore'
+import { PAGINATION_PARAMS } from '@/composables/pagination'
+
+/** The query of a location, without the part that says where a list stands. */
+const withoutPaging = (query: LocationQuery): LocationQuery =>
+    Object.fromEntries(
+        Object.entries(query).filter(
+            ([key]) => !(PAGINATION_PARAMS as readonly string[]).includes(key),
+        ),
+    )
+
+const sameQuery = (a: LocationQuery, b: LocationQuery) => {
+    const keys = Object.keys(a)
+
+    return (
+        keys.length === Object.keys(b).length &&
+        keys.every((key) => JSON.stringify(a[key]) === JSON.stringify(b[key]))
+    )
+}
+
+/** True when the only thing that changed is the page of the list on screen. */
+const isPagingOnly = (to: RouteLocationNormalizedLoaded, from: RouteLocationNormalizedLoaded) =>
+    to.path === from.path &&
+    to.hash === from.hash &&
+    sameQuery(withoutPaging(to.query), withoutPaging(from.query))
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     scrollBehavior(to, from, savedPosition) {
         if (savedPosition) {
             return savedPosition
+        } else if (isPagingOnly(to, from)) {
+            // Turning a page replaces the query of the list the visitor is
+            // already looking at; it must not send them back to the top of it.
+            return false
         } else {
             return { top: 0, behavior: 'smooth' }
         }
@@ -47,7 +80,7 @@ const router = createRouter({
             name: 'contact',
             component: () => import('@/views/pages/PageView.vue'),
             props: {
-                id: 7,
+                id: '7',
                 slug: 'contact',
             },
         },

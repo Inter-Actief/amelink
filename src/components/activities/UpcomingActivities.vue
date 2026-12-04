@@ -2,6 +2,7 @@
     <div
         class="grid w-full overflow-hidden rounded-t-[var(--border-radius)] bg-white text-slate-900"
     >
+    <!-- Bad, use section card. This is not used anymore (we think, ) -->
         <div class="flex justify-between bg-primary px-6 py-6 text-white">
             <span>{{ $gettext('Upcoming Activities') }}</span>
             <RouterLink :to="{ name: 'activities' }" class="link text-meta">

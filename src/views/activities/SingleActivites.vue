@@ -43,10 +43,7 @@
 
                 <!-- An activity either has a picture or it does not: no placeholder,
                      no empty box, the column just ends after the facts. -->
-                <div
-                    v-if="queryItem?.imageIcon"
-                    class="overflow-hidden rounded-[var(--border-radius)] bg-[var(--p-page-highlight)]"
-                >
+                <div v-if="queryItem?.imageIcon" class="overflow-hidden rounded bg-page-highlight">
                     <AppImage
                         :src="queryItem.imageIcon"
                         :alt="queryItem.summary ?? ''"
@@ -71,6 +68,7 @@ import { ArrowRight, ArrowLeft } from '@lucide/vue'
 import { useQuery } from '@/composables/queries'
 import PlaceholderText from '@/components/placeholder/PlaceholderText.vue'
 import AppImage from '@/components/ui/AppImage.vue'
+import Content from '@/components/ui/Content.vue'
 import SectionCard from '@/components/ui/SectionCard.vue'
 
 const { $gettext } = useGettext()

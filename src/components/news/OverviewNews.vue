@@ -4,7 +4,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch pb-2">
                 <template v-if="loading">
                     <TileCard
-                        v-for="_ in 10"
+                        v-for="_ in rows"
                         :key="`skeleton-${_}`"
                         loading
                         hide-action
@@ -32,7 +32,7 @@
                 {{ $gettext('There is no news yet.') }}
             </p>
 
-            <Pagination v-bind="query" :loading="loading" :totalCount="totalCount!" :limit="10" />
+            <Pagination />
         </template>
     </SectionCard>
 </template>
@@ -42,18 +42,15 @@ import { computed, ref, watch } from 'vue'
 import { formattedData, markedText } from '@/functions/functions.ts'
 import { useGettext } from 'vue3-gettext'
 import Pagination from '../ui/Pagination.vue'
+import SectionCard from '../ui/SectionCard.vue'
 import TileCard from '../ui/TileCard.vue'
-import { useQuery } from '@/composables/queries'
+import { usePagedQuery } from '@/composables/queries'
 
 const { $gettext } = useGettext()
 
-const query = useQuery('overviewNews', { limit: 10, offset: 0 })
-const { result, loading } = query
+const { rows, loading, result } = usePagedQuery('overviewNews', { rows: 10 })
 
-const queryResults = computed(() => result.value?.newsItems)
-
-const newsItems = computed(() => (queryResults.value ? queryResults.value.results : null))
-const totalCount = computed(() => (queryResults.value ? queryResults.value.totalCount : 0))
+const newsItems = computed(() => result.value?.newsItems?.results ?? null)
 
 const processedExcerpts = ref<Record<string, string>>({})
 

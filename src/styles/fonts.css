@@ -5,26 +5,26 @@
  */
 h1 {
   font-size: var(--text-page-title);
-  line-height: 1.15;
+  line-height: var(--text-page-title--line-height);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--text-page-title--letter-spacing);
 }
 
 h2 {
   font-size: var(--text-section);
-  line-height: 1.2;
+  line-height: var(--text-section--line-height);
   font-weight: 700;
 }
 
 h3 {
   font-size: var(--text-card-title);
-  line-height: 1.28;
+  line-height: var(--text-card-title--line-height);
   font-weight: 700;
 }
 
 h4 {
   font-size: var(--text-body);
-  line-height: 1.35;
+  line-height: var(--text-body--line-height);
   font-weight: 700;
 }
 
@@ -38,37 +38,37 @@ h6 em {
 }
 
 p:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h1:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h2:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h3:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h4:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h5:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h6:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text ul:not(:last-child),
 .text ol:not(:last-child),
 .text img:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text strong {

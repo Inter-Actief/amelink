@@ -12,8 +12,8 @@
                             <Skeleton
                                 v-for="n in 10"
                                 :key="n"
-                                height="2.2rem"
-                                :width="n % 3 === 0 ? '55%' : '78%'"
+                                class="h-[2.2rem]"
+                                :class="n % 3 === 0 ? 'w-[55%]' : 'w-[78%]'"
                             />
                         </template>
                         <template v-else v-for="item in queryItems" :key="item?.id">
@@ -58,7 +58,7 @@ import { useGettext } from 'vue3-gettext'
 import Content from '@/components/ui/Content.vue'
 import SectionCard from '@/components/ui/SectionCard.vue'
 import PlaceholderText from '@/components/placeholder/PlaceholderText.vue'
-import Skeleton from 'primevue/skeleton'
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
 import { useQuery } from '@/composables/queries'
 
 const { $gettext } = useGettext()

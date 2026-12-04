@@ -1,48 +1,51 @@
 <template>
-    <RouterLink
-        class="link flex flex-row"
-        :to="{ name: 'singleactivities', params: { id: queryItem?.id } }"
-    >
-        <ArrowLeft />{{ $gettext('Go to activity') }}
-    </RouterLink>
+    <!-- A shared or stale link can name an activity that no longer exists; without this the
+         query rejects and the page renders nothing at all. -->
+    <template v-if="!loading && !queryItem">
+        <h2>{{ $gettext('We could not find this activity.') }}</h2>
+        <RouterLink :to="{ name: 'activities' }" class="link flex flex-row">
+            <ArrowLeft />{{ $gettext('View all activities') }}
+        </RouterLink>
+    </template>
+    <template v-else>
+        <h1>{{ title }}</h1>
+        <PicturesBy :photographers="photographers" />
 
-    <h1>{{ title }}</h1>
-    <PicturesBy :photographers="photographers" />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+            <template
+                v-if="queryItem?.photos && !loading"
+                v-for="(photo, index) in queryItem.photos"
+                :key="photo"
+            >
+                <img
+                    class="aspect-square w-full cursor-pointer rounded object-cover"
+                    v-if="photo?.thumbMedium"
+                    v-image-error
+                    :src="`${mediaUrl}${photo?.thumbMedium}`"
+                    @click="showImage(index)"
+                />
+            </template>
+            <template v-if="loading" v-for="_ in 5 * 4">
+                <div class="aspect-square rounded">
+                    <Skeleton class="h-full" />
+                </div>
+            </template>
+        </div>
+        <VueEasyLightbox
+            v-if="queryItem?.photos"
+            :visible="visible"
+            :imgs="imagePhotosUrls()"
+            :index="currentIndex"
+            @hide="handleHide"
+        />
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-        <template
-            v-if="queryItem?.photos && !loading"
-            v-for="(photo, index) in queryItem.photos"
-            :key="photo"
+        <RouterLink
+            class="link flex flex-row"
+            :to="{ name: 'singleactivities', params: { id: queryItem?.id } }"
         >
-            <img
-                class="aspect-square w-full cursor-pointer rounded object-cover"
-                v-if="photo?.thumbMedium"
-                v-image-error
-                :src="`${mediaUrl}${photo?.thumbMedium}`"
-                @click="showImage(index)"
-            />
-        </template>
-        <template v-if="loading" v-for="_ in 5 * 4">
-            <div class="aspect-square rounded">
-                <Skeleton height="100%" />
-            </div>
-        </template>
-    </div>
-    <VueEasyLightbox
-        v-if="queryItem?.photos"
-        :visible="visible"
-        :imgs="imagePhotosUrls()"
-        :index="currentIndex"
-        @hide="handleHide"
-    />
-
-    <RouterLink
-        class="link flex flex-row"
-        :to="{ name: 'singleactivities', params: { id: queryItem?.id } }"
-    >
-        <ArrowLeft />{{ $gettext('Go to activity') }}
-    </RouterLink>
+            <ArrowLeft />{{ $gettext('Go to activity') }}
+        </RouterLink>
+    </template>
 </template>
 
 <script setup lang="ts">
@@ -51,7 +54,7 @@ import { computed, ref } from 'vue'
 import VueEasyLightbox from 'vue-easy-lightbox'
 import { useGettext } from 'vue3-gettext'
 import { useQuery } from '@/composables/queries'
-import Skeleton from 'primevue/skeleton'
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
 import PicturesBy from '../photos/PicturesBy.vue'
 
 const { $gettext } = useGettext()

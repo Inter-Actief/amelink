@@ -1,4 +1,7 @@
-// import PrimeUI from 'tailwindcss-primeui'
+/*
+ * Tailwind v4 is configured from CSS (`src/styles/style.css`); this file only
+ * remains as the pointer shadcn-vue's CLI expects in `components.json`.
+ */
 
 /** @type {import('tailwindcss').Config} */
 export default {

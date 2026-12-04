@@ -6,6 +6,7 @@ import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
 import { useQuery } from '@/composables/queries'
 import { imageSrc } from '@/composables/util'
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
 import { computed } from 'vue'
 
 const breakpoints = {
@@ -34,7 +35,7 @@ const banners = computed(
     <div v-if="loading" class="flex flex-row md:gap-5">
         <!-- h-20 is 5rem here, which is the real banner height; a taller box
              pushes the whole page down by the difference when the logos land. -->
-        <Skeleton height="5rem" class="w-full" v-for="_ in 4" />
+        <Skeleton class="h-[5rem] w-full" v-for="_ in 4" />
     </div>
 
     <swiper
@@ -42,7 +43,7 @@ const banners = computed(
         :slidesPerView="1"
         :spaceBetween="20"
         :loop="true"
-        class="w-full [&_.swiper-slide]:flex [&_.swiper-slide]:items-center [&_.swiper-slide]:justify-center [&_.swiper-slide]:text-center [&_.swiper-slide_a]:mx-auto [&_.swiper-slide_a]:block [&_.swiper-slide_a]:px-[0.6rem] [&_.swiper-slide_img]:mx-auto [&_.swiper-slide_img]:h-20 [&_.swiper-slide_img]:w-full [&_.swiper-slide_img]:object-contain [&_.swiper-wrapper]:items-center"
+        class="w-full [&_.swiper-slide]:flex [&_.swiper-slide]:items-center [&_.swiper-slide]:justify-center [&_.swiper-slide]:text-center [&_.swiper-slide_a]:mx-auto [&_.swiper-slide_a]:block [&_.swiper-slide_a]:px-2 [&_.swiper-slide_img]:mx-auto [&_.swiper-slide_img]:h-20 [&_.swiper-slide_img]:w-full [&_.swiper-slide_img]:object-contain [&_.swiper-wrapper]:items-center"
         :autoplay="{
             delay: 4000,
             disableOnInteraction: false,

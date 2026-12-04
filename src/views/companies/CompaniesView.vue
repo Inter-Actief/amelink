@@ -1,22 +1,18 @@
 <script setup lang="ts">
 import Content from '@/components/ui/Content.vue'
 import SectionCard from '@/components/ui/SectionCard.vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useGettext } from 'vue3-gettext'
 const { $gettext } = useGettext()
 import Pagination from '@/components/ui/Pagination.vue'
-import { useQuery } from '@/composables/queries'
+import { usePagedQuery } from '@/composables/queries'
 import { imageSrc } from '@/composables/util'
 import TileCard from '@/components/ui/TileCard.vue'
 
 // Two rows of the five-across grid: a page of skeletons then matches the page
 // of cards, instead of being twice as tall on the last (short) page.
-const limit = ref(10)
-const query = useQuery('companyCorner', { limit: limit.value })
-const { loading } = query
-const totalCount = computed(() => query.result.value?.companies?.totalCount ?? 0)
-const companies = computed(() => query.result.value?.companies?.results?.filter((c) => !!c) ?? [])
-const selectedRows = ref(limit.value)
+const { rows, loading, result } = usePagedQuery('companyCorner', { rows: 10 })
+const companies = computed(() => result.value?.companies?.results?.filter((c) => !!c) ?? [])
 </script>
 
 <template>
@@ -28,7 +24,7 @@ const selectedRows = ref(limit.value)
                 >
                     <template v-if="loading">
                         <TileCard
-                            v-for="_ in selectedRows"
+                            v-for="_ in rows"
                             :key="`skeleton-${_}`"
                             loading
                             aspect="logo"
@@ -51,14 +47,7 @@ const selectedRows = ref(limit.value)
                 <p v-if="!loading && !companies.length" class="m-0 pb-4">
                     {{ $gettext('There are no companies yet.') }}
                 </p>
-                <Pagination
-                    v-bind="query"
-                    :loading="loading"
-                    :limit="limit"
-                    :total-count="totalCount!"
-                    @update:rows="(rows) => (selectedRows = rows)"
-                >
-                </Pagination>
+                <Pagination />
             </template>
         </SectionCard>
     </Content>
