@@ -43,6 +43,9 @@ const videos = computed(() => result.value?.videos?.results?.filter((c) => !!c) 
                         />
                     </template>
                 </div>
+                <p v-if="!loading && !videos.length" class="m-0 pb-4">
+                    {{ $gettext('There are no videos yet.') }}
+                </p>
                 <Pagination />
             </template>
         </SectionCard>

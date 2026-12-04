@@ -83,6 +83,9 @@ function selectType(value: unknown) {
                         />
                     </template>
                 </div>
+                <p v-if="!loading && !queryItems?.length" class="m-0 pb-4">
+                    {{ $gettext('There are no publications yet.') }}
+                </p>
                 <Pagination />
             </template>
         </SectionCard>

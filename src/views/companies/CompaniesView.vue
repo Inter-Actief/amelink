@@ -44,6 +44,9 @@ const companies = computed(() => result.value?.companies?.results?.filter((c) =>
                         />
                     </template>
                 </div>
+                <p v-if="!loading && !companies.length" class="m-0 pb-4">
+                    {{ $gettext('There are no companies yet.') }}
+                </p>
                 <Pagination />
             </template>
         </SectionCard>

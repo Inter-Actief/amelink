@@ -28,6 +28,10 @@
                 </template>
             </div>
 
+            <p v-if="!loading && !newsItems?.length" class="m-0 pb-2">
+                {{ $gettext('There is no news yet.') }}
+            </p>
+
             <Pagination />
         </template>
     </SectionCard>
