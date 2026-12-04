@@ -35,6 +35,7 @@ import { useGettext } from 'vue3-gettext'
 import { useQuery } from '@/composables/queries'
 import PlaceholderText from '@/components/placeholder/PlaceholderText.vue'
 import SectionCard from '@/components/ui/SectionCard.vue'
+import Content from '@/components/ui/Content.vue'
 
 const { $gettext } = useGettext()
 const props = defineProps<{ id: string }>()

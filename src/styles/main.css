@@ -4,7 +4,8 @@
   }
 
   body {
-    background-color: var(--p-page-background);
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: var(--font-family);
     font-size: var(--font-size);
     font-style: normal;
@@ -29,53 +30,6 @@
   /* Tighten the vertical rhythm of long-form rich text */
   .text > * + * {
     margin-top: 0.6rem;
-  }
-
-  /* Top Left */
-  .p-datatable-table > thead > tr:first-of-type > th:first-of-type {
-    border-radius: var(--border-radius) 0 0 0;
-  }
-
-  /* Top Right */
-  .p-datatable-table > thead > tr:first-of-type > th:last-of-type {
-    border-radius: 0 var(--border-radius) 0 0;
-  }
-
-  .p-component,
-  .p-component * {
-    font-size: 100%;
-  }
-
-  /* Cards define the site radius; every card shares it. */
-  .p-card {
-    border-radius: var(--border-radius);
-  }
-
-  /* Card padding is one step of the spacing scale (p-4 = 1rem), so a PrimeVue
-     card and our own `TileCard` breathe by the same amount. */
-  .p-card .p-card-body {
-    padding: 1rem;
-  }
-
-  .p-card .p-card-content {
-    padding-block: 0.25rem;
-  }
-
-  /* PrimeVue's card title/subtitle ride the same type scale as our own
-     `text-card-title` / `text-meta`, so a plain <Card> cannot drift. */
-  .p-card .p-card-title {
-    font-size: var(--text-card-title);
-    line-height: var(--text-card-title--line-height);
-  }
-
-  .p-card .p-card-subtitle {
-    font-size: var(--text-meta);
-    line-height: var(--text-meta--line-height);
-    margin-bottom: 0.2rem;
-  }
-
-  .p-card .p-card-footer {
-    padding-top: 0.4rem;
   }
 
   /*
@@ -144,5 +98,17 @@
 
   to {
     object-position: top center;
+  }
+}
+
+/* The indeterminate top bar: the shadcn Progress component animates nothing by
+   itself, so `modelValue = null` gets this sweep instead of a width. */
+@keyframes progressSweep {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(400%);
   }
 }

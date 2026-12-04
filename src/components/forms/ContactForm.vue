@@ -1,53 +1,58 @@
 <template>
     <div class="flex justify-center">
-        <Form
-            v-slot="$form"
-            :initialValues
-            :resolver
-            @submit="onFormSubmit"
-            class="flex w-full flex-col gap-4"
-        >
+        <form class="flex w-full flex-col gap-4" novalidate @submit.prevent="onSubmit">
             <div class="flex flex-col gap-1">
-                <InputText name="username" type="text" placeholder="Username" fluid />
-                <Message
-                    v-if="$form.username?.invalid"
-                    severity="error"
-                    size="small"
-                    variant="simple"
-                    >{{ $form.username.error?.message }}</Message
-                >
+                <Label for="contact-username">{{ $gettext('Username') }}</Label>
+                <Input
+                    id="contact-username"
+                    v-model="values.username"
+                    type="text"
+                    placeholder="Username"
+                    :aria-invalid="error ? true : undefined"
+                    aria-describedby="contact-username-error"
+                />
+                <p v-if="error" id="contact-username-error" class="text-meta text-destructive">
+                    {{ error }}
+                </p>
             </div>
-            <Button type="submit" severity="secondary" label="Submit" />
-        </Form>
+            <Button type="submit" variant="secondary" class="w-fit">{{
+                $gettext('Submit')
+            }}</Button>
+        </form>
     </div>
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
-import { useToast } from 'primevue/usetoast'
-import { yupResolver } from '@primevue/forms/resolvers/yup'
-
+import { reactive, ref } from 'vue'
 import * as yup from 'yup'
+import { toast } from 'vue-sonner'
+import { useGettext } from 'vue3-gettext'
+import { Button } from '@/components/ui/shadcn/button'
+import { Input } from '@/components/ui/shadcn/input'
+import { Label } from '@/components/ui/shadcn/label'
 
-const toast = useToast()
+const { $gettext } = useGettext()
 
-const initialValues = reactive({
+const values = reactive({
     username: '',
 })
 
-const resolver = yupResolver(
-    yup.object().shape({
-        username: yup.string().required('Username is required via Yup.'),
-    }),
-)
+const error = ref('')
 
-const onFormSubmit = ({ valid }: { valid: boolean }) => {
-    if (valid) {
-        toast.add({
-            severity: 'success',
-            summary: 'Form is submitted.',
-            life: 3000,
-        })
+const schema = yup.object({
+    username: yup.string().required($gettext('Username is required')),
+})
+
+const onSubmit = async () => {
+    error.value = ''
+
+    try {
+        await schema.validate({ ...values }, { abortEarly: true })
+    } catch (validationError) {
+        error.value = (validationError as yup.ValidationError).message
+        return
     }
+
+    toast.success($gettext('Form is submitted.'))
 }
 </script>

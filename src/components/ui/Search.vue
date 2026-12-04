@@ -5,11 +5,11 @@
             type="text"
             name="searchinput"
             id="searchinput"
-            class="w-full rounded-l border-0 bg-[var(--p-form-field-background)] px-4 py-4 text-[var(--p-form-field-color)]"
+            class="w-full rounded-l border-0 bg-card px-4 py-4 text-foreground"
         />
         <router-link
             @click="closeMobileMenu"
-            class="flex cursor-pointer items-center rounded-r border-0 border-l border-[var(--p-form-field-border-color)] bg-[var(--p-form-field-background)] px-6 py-4 text-primary no-underline"
+            class="flex cursor-pointer items-center rounded-r border-0 border-l border-input bg-card px-6 py-4 text-primary no-underline"
             :to="{ name: 'search', query: { search: search } }"
         >
             <svg

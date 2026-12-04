@@ -38,37 +38,37 @@ h6 em {
 }
 
 p:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h1:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h2:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h3:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h4:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h5:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text h6:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text ul:not(:last-child),
 .text ol:not(:last-child),
 .text img:not(:last-child) {
-  padding-bottom: var(--p-spacing);
+  padding-bottom: var(--paragraph-spacing);
 }
 
 .text strong {

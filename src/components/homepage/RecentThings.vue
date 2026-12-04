@@ -12,17 +12,17 @@
                 class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.55fr_1fr] lg:gap-6"
             >
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
-                    <Skeleton height="22rem" />
+                    <Skeleton class="h-[22rem]" />
                     <div class="flex flex-col gap-2">
-                        <Skeleton height="1.6rem" width="45%" />
-                        <Skeleton height="2.4rem" width="90%" />
-                        <Skeleton height="1.6rem" width="100%" />
-                        <Skeleton height="1.6rem" width="70%" />
+                        <Skeleton class="h-[1.6rem] w-[45%]" />
+                        <Skeleton class="h-[2.4rem] w-[90%]" />
+                        <Skeleton class="h-[1.6rem] w-full" />
+                        <Skeleton class="h-[1.6rem] w-[70%]" />
                     </div>
                 </div>
                 <div class="flex flex-col">
                     <!-- 3.3 rem is exactly one queue row (32 px at the 60% root). -->
-                    <Skeleton v-for="n in 8" :key="n" height="3.3rem" />
+                    <Skeleton v-for="n in 8" :key="n" class="h-[3.3rem]" />
                 </div>
             </div>
 
@@ -43,7 +43,7 @@
                         class="flex h-[22rem] w-full items-center justify-center overflow-hidden rounded"
                         :class="
                             spotlight.kind === 'publication'
-                                ? 'border border-[var(--p-page-tile-border)] bg-[var(--p-page-highlight)] p-3'
+                                ? 'border border-page-tile-border bg-page-highlight p-3'
                                 : ''
                         "
                     >
@@ -67,7 +67,7 @@
                                 v-image-error="'/images/placeholder/book.svg'"
                                 :src="spotlight.thumb"
                                 :alt="spotlight.title"
-                                class="max-h-full max-w-full rounded border border-[var(--p-page-tile-border)] object-contain object-top"
+                                class="max-h-full max-w-full rounded border border-page-tile-border object-contain object-top"
                             />
                         </a>
 
@@ -85,9 +85,7 @@
                     </div>
 
                     <div class="flex min-w-0 flex-col gap-1">
-                        <span
-                            class="flex items-center gap-1.5 text-meta text-[var(--p-text-muted-color)]"
-                        >
+                        <span class="flex items-center gap-1.5 text-meta text-muted-foreground">
                             <component
                                 :is="iconFor(spotlight.kind)"
                                 class="size-[1.4rem] shrink-0"
@@ -126,7 +124,7 @@
                         <component
                             :is="spotlight.to ? RouterLink : 'a'"
                             v-bind="linkProps(spotlight)"
-                            class="link mt-1.5 inline-flex w-fit items-center gap-1.5 text-meta font-semibold text-primary dark:text-[var(--p-primary-300)]"
+                            class="link mt-1.5 inline-flex w-fit items-center gap-1.5 text-meta font-semibold text-primary dark:text-primary-300"
                         >
                             {{ actionLabel(spotlight.kind) }}
                             <ArrowRight class="size-[1.3rem]" aria-hidden="true" />
@@ -135,19 +133,19 @@
                 </div>
 
                 <!-- Queue -->
-                <div class="flex flex-col border-t border-[var(--p-page-tile-border)]">
+                <div class="flex flex-col">
                     <component
                         :is="item.to ? RouterLink : 'a'"
                         v-for="item in queue"
                         :key="item.key"
                         v-bind="linkProps(item)"
                         :aria-label="`${kindLabel(item.kind)}: ${item.title}`"
-                        class="group flex cursor-pointer items-center justify-between gap-2 border-b border-[var(--p-page-tile-border)] py-2 text-inherit no-underline last:border-b-0"
+                        class="group flex cursor-pointer items-center justify-between gap-2 border-b border-page-tile-border py-2 text-inherit no-underline last:border-b-0"
                     >
                         <span class="flex min-w-0 items-center gap-2">
                             <span
                                 :title="kindLabel(item.kind)"
-                                class="inline-flex shrink-0 items-center text-[var(--p-text-muted-color)]"
+                                class="inline-flex shrink-0 items-center text-muted-foreground"
                                 aria-hidden="true"
                             >
                                 <component
@@ -163,7 +161,7 @@
                             </span>
                         </span>
                         <span
-                            class="flex shrink-0 items-center gap-1.5 text-meta tabular-nums text-[var(--p-text-muted-color)]"
+                            class="flex shrink-0 items-center gap-1.5 text-meta tabular-nums text-muted-foreground"
                         >
                             {{ relativeAge(item.date) }}
                             <PinnedBadge v-if="item.pinned" />
@@ -181,7 +179,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import SectionCard from '../ui/SectionCard.vue'
-import Skeleton from 'primevue/skeleton'
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
 import PinnedBadge from '../ui/PinnedBadge.vue'
 import { ArrowRight, FileText, Megaphone, Play } from '@lucide/vue'
 import type { Component } from 'vue'

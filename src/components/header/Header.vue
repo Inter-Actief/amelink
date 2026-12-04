@@ -6,7 +6,7 @@
         ten labels plus the actions need roughly the full content width.
     -->
     <header
-        class="sticky top-0 z-40 text-primary-contrast"
+        class="sticky top-0 z-40 text-primary-foreground"
         :class="{
             'bg-primary': mode != 'staging',
             'bg-hazard-staging': mode == 'staging',
@@ -19,84 +19,74 @@
         >
             <Logo class="shrink-0 [&_svg]:h-[3.2rem] [&_svg]:w-auto" />
 
-            <!-- The gap sits between the items rather than in their padding, so
-                 the hover underline stays tight to its label. -->
-            <nav
-                ref="navEl"
-                class="hidden h-full min-w-0 flex-1 items-center gap-4 overflow-visible min-[1280px]:flex"
+            <!-- A section with children becomes a `NavigationMenuTrigger`; the
+                 primitive owns open/close (hover, click, Escape, outside click,
+                 arrow keys) and the one shared panel under the bar. -->
+            <NavigationMenu
+                class="hidden h-full min-w-0 flex-1 min-[1280px]:flex"
+                :delay-duration="120"
+                :skip-delay-duration="250"
                 :aria-label="$gettext('Main')"
             >
-                <div
-                    v-for="item in menu"
-                    :key="item.labelKey"
-                    class="group relative flex h-full items-center"
-                    @mouseenter="onItemEnter(item)"
-                >
-                    <RouterLink
-                        v-if="!item.items && item.route"
-                        :class="navLinkClasses(item)"
-                        :to="item.route"
+                <NavigationMenuList class="h-full items-center gap-4">
+                    <NavigationMenuItem
+                        v-for="item in menu"
+                        :key="item.labelKey"
+                        class="flex h-full items-center"
                     >
-                        {{ $gettext(item.labelKey) }}
-                    </RouterLink>
-
-                    <span v-else-if="!item.items" :class="navLinkClasses(item)">
-                        {{ $gettext(item.labelKey) }}
-                    </span>
-
-                    <template v-else>
-                        <!-- A section with children opens on click; it must not
-                             navigate away before the visitor picks a child. -->
-                        <button
-                            type="button"
-                            class="cursor-pointer border-0 bg-transparent text-left font-[inherit]"
+                        <RouterLink
+                            v-if="!item.items && item.route"
                             :class="navLinkClasses(item)"
-                            :aria-expanded="openMenu === item.labelKey"
-                            aria-haspopup="true"
-                            @click="toggleMenu(item.labelKey)"
+                            :to="item.route"
                         >
                             {{ $gettext(item.labelKey) }}
-                            <ChevronDown
-                                class="h-[1.4rem] w-[1.4rem] opacity-85 transition-transform duration-150"
-                                :class="{ 'rotate-180': openMenu === item.labelKey }"
-                            />
-                        </button>
+                        </RouterLink>
 
-                        <div
-                            class="invisible absolute left-0 top-full z-[60] min-w-[22rem] -translate-y-1 overflow-hidden rounded-b border-t-2 border-primary bg-[var(--p-content-background)] py-2 text-[var(--p-text-color)] opacity-0 shadow-xl transition-all duration-200 group-hover:visible! group-hover:translate-y-0 group-hover:opacity-100"
-                            :class="[
-                                openMenu === item.labelKey
-                                    ? 'visible! translate-y-0 opacity-100'
-                                    : '',
-                                (item.items?.length ?? 0) > 8
-                                    ? 'min-w-[44rem] columns-2 gap-0'
-                                    : '',
-                            ]"
-                        >
-                            <template v-for="child in item.items" :key="child.labelKey">
-                                <RouterLink
-                                    v-if="child.route"
-                                    :to="child.route"
-                                    class="block break-inside-avoid px-5 py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
-                                    @click="closeMenu"
+                        <span v-else-if="!item.items" :class="navLinkClasses(item)">
+                            {{ $gettext(item.labelKey) }}
+                        </span>
+
+                        <template v-else>
+                            <NavigationMenuTrigger
+                                :class="[navLinkClasses(item), 'data-[state=open]:text-white!']"
+                            >
+                                {{ $gettext(item.labelKey) }}
+                            </NavigationMenuTrigger>
+
+                            <NavigationMenuContent>
+                                <!-- The padding sits on the list, not on each row:
+                                     a row keeps its own 2-unit block padding, and
+                                     the panel gets the breathing room above the
+                                     first one and below the last. -->
+                                <ul
+                                    class="m-0 shrink-0 list-none px-0 py-1"
+                                    :class="panelClasses(item)"
                                 >
-                                    {{ $gettext(child.labelKey) }}
-                                </RouterLink>
-                                <a
-                                    v-else
-                                    :href="child.url"
-                                    target="_blank"
-                                    rel="noopener"
-                                    class="block break-inside-avoid px-5 py-2 text-meta text-inherit transition-colors duration-150 hover:bg-primary/[0.07] hover:text-primary"
-                                    @click="closeMenu"
-                                >
-                                    {{ $gettext(child.labelKey) }}
-                                </a>
-                            </template>
-                        </div>
-                    </template>
-                </div>
-            </nav>
+                                    <li
+                                        v-for="child in item.items"
+                                        :key="child.labelKey"
+                                        class="break-inside-avoid"
+                                    >
+                                        <NavigationMenuLink v-if="child.route" as-child>
+                                            <RouterLink :to="child.route">
+                                                {{ $gettext(child.labelKey) }}
+                                            </RouterLink>
+                                        </NavigationMenuLink>
+                                        <NavigationMenuLink
+                                            v-else
+                                            :href="child.url"
+                                            target="_blank"
+                                            rel="noopener"
+                                        >
+                                            {{ $gettext(child.labelKey) }}
+                                        </NavigationMenuLink>
+                                    </li>
+                                </ul>
+                            </NavigationMenuContent>
+                        </template>
+                    </NavigationMenuItem>
+                </NavigationMenuList>
+            </NavigationMenu>
 
             <div class="ml-auto flex shrink-0 items-center gap-2">
                 <a
@@ -109,10 +99,12 @@
                 </a>
                 <Button
                     as="a"
-                    :label="$gettext('Become a member')"
-                    class="header-action header-cta"
+                    variant="ghost"
+                    class="h-auto border border-white bg-white px-4 py-2 text-meta! font-bold text-primary shadow-none hover:bg-white/85 hover:text-primary"
                     href="https://www.inter-actief.utwente.nl/oidc/authenticate/"
-                />
+                >
+                    {{ $gettext('Become a member') }}
+                </Button>
                 <UserButton />
                 <LanguageSwitcher class="header-icon hidden min-[1280px]:grid" />
                 <ThemeSwitcher class="header-icon hidden min-[1280px]:grid" />
@@ -143,11 +135,13 @@
         <div class="flex flex-row gap-2 px-6 pb-3 md:hidden md:px-10">
             <Button
                 as="a"
-                :label="$gettext('Become a member')"
-                class="header-action header-cta min-w-0 flex-1"
+                variant="ghost"
+                class="h-auto min-w-0 flex-1 border border-white bg-white px-4 py-2 text-meta! font-bold text-primary shadow-none hover:bg-white/85 hover:text-primary"
                 href="https://www.inter-actief.utwente.nl/oidc/authenticate/"
-            />
-            <div class="flex min-w-0 flex-1 [&_.p-button]:w-full">
+            >
+                {{ $gettext('Become a member') }}
+            </Button>
+            <div class="flex min-w-0 flex-1 [&_[data-slot=button]]:w-full">
                 <UserButton />
             </div>
         </div>
@@ -158,11 +152,19 @@
 
 <script setup lang="ts">
 import Logo from '@/components/ui/Logo.vue'
-import Button from 'primevue/button'
+import { Button } from '@/components/ui/shadcn/button'
 import { useGettext } from 'vue3-gettext'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowUpRight, ChevronDown, Menu } from '@lucide/vue'
+import { ArrowUpRight, Menu } from '@lucide/vue'
+import {
+    NavigationMenu,
+    NavigationMenuContent,
+    NavigationMenuItem,
+    NavigationMenuLink,
+    NavigationMenuList,
+    NavigationMenuTrigger,
+} from '@/components/ui/shadcn/navigation-menu'
 import UserButton from './UserButton.vue'
 import MobileMenu from './MobileMenu.vue'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
@@ -174,56 +176,16 @@ const mode = import.meta.env.VITE_ENV
 const oldFrontendUrl = import.meta.env.VITE_OLD_FRONTEND_URL
 const menuVisible = ref(false)
 const route = useRoute()
-const navEl = ref<HTMLElement | null>(null)
 
 const menu = mainMenu
 
-/** Label key of the desktop dropdown that is currently open. */
-const openMenu = ref<string | null>(null)
-
-function toggleMenu(labelKey: string) {
-    openMenu.value = openMenu.value === labelKey ? null : labelKey
-}
-
-function closeMenu() {
-    openMenu.value = null
-}
-
 /**
- * Hovering another section should not leave a clicked-open menu behind it.
- * The hovered section still opens through the group-hover utilities.
+ * One column, or two once a section runs long: thirteen labels stacked would
+ * make the panel taller than the screen it opens from.
  */
-function onItemEnter(item: MenuItem) {
-    if (openMenu.value && openMenu.value !== item.labelKey) {
-        closeMenu()
-    }
+function panelClasses(item: MenuItem) {
+    return (item.items?.length ?? 0) > 8 ? 'min-w-[44rem] columns-2' : 'min-w-[22rem]'
 }
-
-function onDocumentClick(event: MouseEvent) {
-    if (!openMenu.value || navEl.value?.contains(event.target as Node)) {
-        return
-    }
-
-    closeMenu()
-}
-
-function onDocumentKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-        closeMenu()
-    }
-}
-
-onMounted(() => {
-    document.addEventListener('click', onDocumentClick)
-    document.addEventListener('keydown', onDocumentKeydown)
-})
-
-onBeforeUnmount(() => {
-    document.removeEventListener('click', onDocumentClick)
-    document.removeEventListener('keydown', onDocumentKeydown)
-})
-
-watch(() => route.fullPath, closeMenu)
 
 const path = computed(() => route.path.toLowerCase())
 
@@ -249,15 +211,15 @@ function isActive(item: MenuItem) {
  *  by the order they appear in the generated CSS, not by the order in the class
  *  attribute. The resting pair therefore wins and the active state never shows.
  *  Keep those three properties in the variants below and nowhere else. */
+// No underline under the labels: the open panel sits directly on the bar, so
+// the section it belongs to is the only thing that needs to read as active.
 const navLinkShared =
-    'relative flex h-full items-center gap-1 whitespace-nowrap px-[clamp(0.3rem,0.35vw,0.45rem)] pt-3 text-meta transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[0.3rem] after:origin-left after:bg-current after:transition-transform after:duration-200 hover:text-white hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current'
+    'relative flex h-full items-center gap-1 whitespace-nowrap px-[clamp(0.3rem,0.35vw,0.45rem)] text-meta transition-colors duration-150 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current'
 
-const navLinkResting = 'font-medium text-white/90 after:scale-x-0'
-const navLinkCurrent = 'font-bold text-white after:scale-x-100'
+const navLinkResting = 'font-medium text-white/90'
+const navLinkCurrent = 'font-bold text-white'
 
 function navLinkClasses(item: MenuItem) {
-    const current = isActive(item) || openMenu.value === item.labelKey
-
-    return [navLinkShared, current ? navLinkCurrent : navLinkResting]
+    return [navLinkShared, isActive(item) ? navLinkCurrent : navLinkResting]
 }
 </script>

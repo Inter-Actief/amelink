@@ -38,6 +38,7 @@ import { computed, ref, watch } from 'vue'
 import { formattedData, markedText } from '@/functions/functions.ts'
 import { useGettext } from 'vue3-gettext'
 import Pagination from '../ui/Pagination.vue'
+import SectionCard from '../ui/SectionCard.vue'
 import TileCard from '../ui/TileCard.vue'
 import { usePagedQuery } from '@/composables/queries'
 

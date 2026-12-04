@@ -1,11 +1,11 @@
 <template>
-    <ProgressBar
+    <Progress
         v-if="isLoading"
-        mode="indeterminate"
-        class="fixed left-0 top-0 z-[9999] h-[6px] w-full"
+        :model-value="null"
+        class="fixed left-0 top-0 z-[9999] h-[6px] w-full rounded-none"
     />
     <div>
-        <Toast />
+        <Toaster position="top-right" />
         <Header />
         <Suspense>
             <template #default>
@@ -16,7 +16,7 @@
             <template #fallback>
                 <div class="flex min-h-screen w-full items-center justify-center">
                     <div
-                        class="size-[50px] animate-spin rounded-full border-4 border-[var(--p-content-border-color)] border-l-[var(--p-primary-color)]"
+                        class="size-[50px] animate-spin rounded-full border-4 border-border border-l-primary"
                     />
                 </div>
             </template>
@@ -35,12 +35,12 @@
 </template>
 
 <script setup lang="ts">
-import ProgressBar from 'primevue/progressbar'
 import { computed, ref } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import Header from '@/components/header/Header.vue'
 import Footer from '@/components/footer/Footer.vue'
-import Toast from 'primevue/toast'
+import { Toaster } from '@/components/ui/shadcn/sonner'
+import { Progress } from '@/components/ui/shadcn/progress'
 import { useLanguageStore } from './stores/languageStore'
 import { useThemeStore } from './stores/themeStore'
 import LogoSlider from './components/logos/LogoSlider.vue'
@@ -48,8 +48,6 @@ import Content from './components/ui/Content.vue'
 import { useLoadingStore } from './stores/loadingStore.ts'
 import { PAGINATION_PARAMS } from '@/composables/pagination'
 import { storeToRefs } from 'pinia'
-import { registerToast } from './services/toast.ts'
-import { useToast } from 'primevue/usetoast'
 
 const languageStore = useLanguageStore()
 const themeStore = useThemeStore()
@@ -85,6 +83,4 @@ router.beforeEach(() => {
 router.afterEach(() => {
     viewResolved.value = true
 })
-
-registerToast(useToast())
 </script>

@@ -6,6 +6,7 @@ import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
 import { useQuery } from '@/composables/queries'
 import { imageSrc } from '@/composables/util'
+import { Skeleton } from '@/components/ui/shadcn/skeleton'
 import { computed } from 'vue'
 
 const breakpoints = {
@@ -34,7 +35,7 @@ const banners = computed(
     <div v-if="loading" class="flex flex-row md:gap-5">
         <!-- h-20 is 5rem here, which is the real banner height; a taller box
              pushes the whole page down by the difference when the logos land. -->
-        <Skeleton height="5rem" class="w-full" v-for="_ in 4" />
+        <Skeleton class="h-[5rem] w-full" v-for="_ in 4" />
     </div>
 
     <swiper

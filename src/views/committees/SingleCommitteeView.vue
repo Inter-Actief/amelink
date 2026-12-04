@@ -1,6 +1,6 @@
 <template>
     <Content>
-        <ProgressSpinner v-if="loading" />
+        <Spinner v-if="loading" class="size-[5rem] text-primary" :label="$gettext('Loading')" />
         <div v-if="!loading && !committee">
             <h2>{{ $gettext('We could not find this committee.') }}</h2>
             <RouterLink :to="{ name: 'committees' }" class="link flex flex-row">
@@ -89,12 +89,14 @@
 
 <script lang="ts" setup>
 import Content from '@/components/ui/Content.vue'
+import SectionCard from '@/components/ui/SectionCard.vue'
 import { UserStar } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { markedText } from '@/functions/functions'
 import { ArrowLeft } from '@lucide/vue'
 import { useQuery } from '@/composables/queries'
+import { Spinner } from '@/components/ui/shadcn/spinner'
 
 const props = defineProps<{ id: string; slug: string }>()
 const { $gettext } = useGettext()

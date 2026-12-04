@@ -1,50 +1,47 @@
 <template>
     <Button
         v-if="!oidc.isAuthenticated"
-        as="div"
-        class="header-action"
-        :label="$gettext('Sign-in')"
-        severity="secondary"
+        type="button"
+        variant="ghost"
+        class="h-auto border border-white/45 bg-transparent px-4 py-2 text-meta! font-medium text-inherit shadow-none hover:border-white/70 hover:bg-white/15 hover:text-inherit"
         @click="oidc.login"
     >
+        {{ $gettext('Sign-in') }}
     </Button>
-    <Button
-        v-else
-        class="header-action"
-        @click="toggle"
-        aria-haspopup="true"
-        aria-controls="overlay_menu"
-        severity="secondary"
-    >
-        <UserIcon></UserIcon>
-    </Button>
-    <Menu ref="menu" id="overlay_menu" :model="items" :popup="true"> </Menu>
+    <DropdownMenu v-else>
+        <DropdownMenuTrigger as-child>
+            <Button
+                variant="ghost"
+                class="h-auto border border-white/45 bg-transparent px-4 py-2 font-medium text-inherit shadow-none hover:border-white/70 hover:bg-white/15 hover:text-inherit"
+                :aria-label="$gettext('Account')"
+            >
+                <UserIcon />
+            </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="min-w-[18rem]">
+            <DropdownMenuLabel class="truncate">{{ oidc.profile?.name }}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem class="cursor-pointer" @select="oidc.logout()">
+                {{ $gettext('Logout') }}
+            </DropdownMenuItem>
+        </DropdownMenuContent>
+    </DropdownMenu>
 </template>
 
 <script lang="ts" setup>
 import { useOidcStore } from '@/stores/oidcStore'
 import { UserIcon } from '@lucide/vue'
-import { computed, ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
+import { Button } from '@/components/ui/shadcn/button'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/shadcn/dropdown-menu'
 
 const { $gettext } = useGettext()
 const oidc = useOidcStore()
-const menu = ref()
-const items = computed(() => [
-    {
-        label: oidc.profile?.name,
-        items: [
-            {
-                label: $gettext('Logout'),
-                command: () => {
-                    oidc.logout()
-                },
-            },
-        ],
-    },
-])
-
-const toggle = (event: Event) => {
-    menu.value.toggle(event)
-}
 </script>

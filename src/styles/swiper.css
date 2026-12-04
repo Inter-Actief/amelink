@@ -7,7 +7,7 @@
 .swiper .swiper-button-next {
   transition: 300ms;
   padding: 1.5rem;
-  background-color: var(--primary-color);
+  background-color: var(--primary);
   width: 5rem;
   height: 5rem;
   border-radius: var(--border-radius);
