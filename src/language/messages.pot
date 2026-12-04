@@ -42,6 +42,10 @@ msgstr ""
 msgid "Free"
 msgstr ""
 
+#: src/components/activities/OverviewActivities.vue:41
+msgid "There are no activities yet."
+msgstr ""
+
 #: src/components/activities/PastActivities.vue:69
 #: src/components/activities/PastActivities.vue:70
 msgid "Zoek activiteiten"
@@ -102,6 +106,10 @@ msgstr ""
 
 #: src/components/activities/UpcomingActivities.vue:47
 msgid "Enroll now!"
+msgstr ""
+
+#: src/components/activities/UpcomingActivitiesCards.vue:61
+msgid "There are no upcoming activities."
 msgstr ""
 
 #: src/components/footer/Footer.vue:7
@@ -239,6 +247,10 @@ msgstr ""
 msgid "Go to video page"
 msgstr ""
 
+#: src/components/news/OverviewNews.vue:32
+msgid "There is no news yet."
+msgstr ""
+
 #: src/components/photos/PicturesBy.vue:3
 #: src/components/photos/PicturesBy.vue:7
 msgid "Pictures by"
@@ -372,6 +384,10 @@ msgstr ""
 msgid "Companies"
 msgstr ""
 
+#: src/views/companies/CompaniesView.vue:48
+msgid "There are no companies yet."
+msgstr ""
+
 #: src/views/companies/CompanyView.vue:35
 msgid "We could not find this company."
 msgstr ""
@@ -400,12 +416,20 @@ msgstr ""
 msgid "All types"
 msgstr ""
 
+#: src/views/pages/PublicationView.vue:87
+msgid "There are no publications yet."
+msgstr ""
+
 #: src/views/pages/SearchView.vue:3
 msgid "Search Results for:"
 msgstr ""
 
 #: src/views/videos/VideosView.vue:17
 msgid "Videos"
+msgstr ""
+
+#: src/views/videos/VideosView.vue:47
+msgid "There are no videos yet."
 msgstr ""
 
 #: src/views/videos/VideoView.vue:34
