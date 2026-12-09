@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"PO-Revision-Date: 2026-07-09 11:15+0000\n"
-"Last-Translator: Kevin Alberts <albertskja@inter-actief.net>\n"
+"PO-Revision-Date: 2026-12-09 15:06+0000\n"
+"Last-Translator: Daniel Danny Jonker <jonkerdd@inter-actief.net>\n"
 "Language-Team: English <https://weblate.ia.utwente.nl/projects/amelie/"
 "amelink/en/>\n"
 "Language: en\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.12.1\n"
 
 #: src/components/activities/InformationActivites.vue:2
 msgid "Who, what, where, when..."
@@ -94,13 +94,12 @@ msgid "Go to activity"
 msgstr "Go to activity"
 
 #: src/components/activities/PhotosActivities.vue:88
-#, fuzzy
 msgid "Photo by "
-msgstr "Photos"
+msgstr "Photo by"
 
 #: src/components/activities/PhotosActivities.vue:88
 msgid "If you want to have this photo removed, please contact the board"
-msgstr ""
+msgstr "If you want to have this photo removed, please contact the board"
 
 #: src/components/activities/UpcomingActivities.vue:7
 #: src/components/activities/UpcomingActivitiesCards.vue:2
@@ -188,7 +187,7 @@ msgstr "Form is submitted."
 
 #: src/components/header/Header.vue:29
 msgid "Main"
-msgstr ""
+msgstr "Main"
 
 #: src/components/header/Header.vue:95 src/components/header/Header.vue:96
 #: src/components/header/MobileMenu.vue:109
@@ -200,9 +199,8 @@ msgid "Become a member"
 msgstr "Become a member"
 
 #: src/components/header/Header.vue:114 src/components/header/Header.vue:128
-#, fuzzy
 msgid "Open menu"
-msgstr "Open maps"
+msgstr "Open menu"
 
 #: src/components/header/MobileMenu.vue:12
 msgid "Menu"
@@ -210,7 +208,7 @@ msgstr "Menu"
 
 #: src/components/header/MobileMenu.vue:20
 msgid "Close menu"
-msgstr ""
+msgstr "Close menu"
 
 #: src/components/header/UserButton.vue:9
 msgid "Sign-in"
@@ -222,103 +220,94 @@ msgstr "Account"
 
 #: src/components/header/UserButton.vue:25
 msgid "Logout"
-msgstr ""
+msgstr "Logout"
 
 #: src/components/homepage/RecentThings.vue:6
 msgid "Recent items"
-msgstr ""
+msgstr "Recent items"
 
 #: src/components/homepage/RecentThings.vue:173
 msgid "There is nothing new yet."
-msgstr ""
+msgstr "There is nothing new yet"
 
 #: src/components/homepage/RecentThings.vue:384
-#, fuzzy
 msgid "Publication"
-msgstr "Publications"
+msgstr "Publication"
 
 #: src/components/homepage/RecentThings.vue:385
 msgid "Video"
-msgstr ""
+msgstr "Video"
 
 #: src/components/homepage/RecentThings.vue:389
 msgid "Read news article"
-msgstr ""
+msgstr "Read news article"
 
 #: src/components/homepage/RecentThings.vue:391
-#, fuzzy
 msgid "Open publication"
-msgstr "Publications"
+msgstr "Open publication"
 
 #: src/components/homepage/RecentThings.vue:392
 msgid "Go to video page"
-msgstr ""
+msgstr "Go to video page"
 
 #: src/components/photos/PicturesBy.vue:3
 #: src/components/photos/PicturesBy.vue:7
 msgid "Pictures by"
-msgstr ""
+msgstr "Pictures by"
 
 #: src/components/ui/LanguageSwitcher.vue:5
 #: src/components/ui/LanguageSwitcher.vue:6
 msgid "Language"
-msgstr ""
+msgstr "Language"
 
 #: src/components/ui/Pagination.vue:25
-#, fuzzy
 msgid "First page"
-msgstr "First"
+msgstr "First page"
 
 #: src/components/ui/Pagination.vue:28
-#, fuzzy
 msgid "Previous page"
-msgstr "Previous"
+msgstr "Previous page"
 
 #: src/components/ui/Pagination.vue:35
-#, fuzzy
 msgid "More pages"
-msgstr "News page"
+msgstr "More pages"
 
 #: src/components/ui/Pagination.vue:45
-#, fuzzy
 msgid "Next page"
-msgstr "News page"
+msgstr "Next page"
 
 #: src/components/ui/Pagination.vue:48
-#, fuzzy
 msgid "Last page"
-msgstr "News page"
+msgstr "Last page"
 
 #: src/components/ui/Pagination.vue:62
-#, fuzzy
 msgid "Rows per page"
-msgstr "News page"
+msgstr "Rows per page"
 
 #: src/components/ui/Pagination.vue:77
-#, fuzzy
 msgid "per page"
-msgstr "News page"
+msgstr "per page"
 
 #: src/components/ui/PinnedBadge.vue:7 src/components/ui/PinnedBadge.vue:8
 #: src/components/ui/TileCard.vue:17 src/components/ui/TileCard.vue:18
 msgid "Pinned"
-msgstr ""
+msgstr "Pinned"
 
 #: src/components/ui/SearchToggle.vue:23
 msgid "Search"
-msgstr ""
+msgstr "Search"
 
 #: src/components/ui/ThemeSwitcher.vue:39
 msgid "Light mode"
-msgstr ""
+msgstr "Light mode"
 
 #: src/components/ui/ThemeSwitcher.vue:41
 msgid "Dark mode"
-msgstr ""
+msgstr "Dark mode"
 
 #: src/components/ui/ThemeSwitcher.vue:43
 msgid "Use system theme"
-msgstr ""
+msgstr "Use system theme"
 
 #: src/components/ui/TileCard.vue:218
 msgid "Read more"
@@ -334,16 +323,15 @@ msgstr "404, not found!"
 
 #: src/views/404.vue:15
 msgid "We could not find the following page: "
-msgstr "We could not find the following page: "
+msgstr "We could not find the following page:"
 
 #: src/views/404.vue:19
 msgid "Back to home"
 msgstr "Back to home"
 
 #: src/views/activities/ActivitiesView.vue:5
-#, fuzzy
 msgid "Upcoming activities"
-msgstr "Upcoming Activities"
+msgstr "Upcoming activities"
 
 #: src/views/activities/ActivitiesView.vue:13
 msgid "Past activities"
@@ -412,42 +400,36 @@ msgid "Information"
 msgstr "Information"
 
 #: src/views/pages/PublicationView.vue:47
-#, fuzzy
 msgid "Filter publications"
-msgstr "Publications"
+msgstr "Filter publications"
 
 #: src/views/pages/PublicationView.vue:52
-#, fuzzy
 msgid "All types"
-msgstr "View all news"
+msgstr "All types"
 
 #: src/views/pages/SearchView.vue:3
 msgid "Search Results for:"
-msgstr ""
+msgstr "Search Results for:"
 
 #: src/views/videos/VideosView.vue:17
 msgid "Videos"
-msgstr ""
+msgstr "Videos"
 
 #: src/views/videos/VideoView.vue:34
-#, fuzzy
 msgid "We could not find this video."
-msgstr "We could not find this committee."
+msgstr "We could not find this video."
 
 #: src/views/videos/VideoView.vue:37
-#, fuzzy
 msgid "View all videos"
-msgstr "View all news"
+msgstr "View all videos"
 
 #: src/views/videos/VideoView.vue:54
-#, fuzzy
 msgid "Description"
-msgstr "Association"
+msgstr "Description"
 
 #: src/views/videos/VideoView.vue:63
-#, fuzzy
 msgid "Return to videos"
-msgstr "Return to overview"
+msgstr "Return to videos"
 
 #~ msgid "View all news"
 #~ msgstr "View all news"
