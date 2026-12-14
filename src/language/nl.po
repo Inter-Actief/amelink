@@ -76,6 +76,7 @@ msgstr "Activiteit"
 #: src/components/activities/PastActivities.vue:100
 #: src/components/activities/PastActivities.vue:123
 #: src/components/placeholder/PastActivitiesPlaceholder.vue:13
+#: src/views/activities/SingleActivites.vue:46
 msgid "Photos"
 msgstr "Foto's"
 
@@ -337,13 +338,13 @@ msgstr "Aankomende activiteiten"
 msgid "Past activities"
 msgstr "Afgelopen activiteiten"
 
-#: src/views/activities/SingleActivites.vue:27
-msgid "View photos"
-msgstr "Bekijk foto's"
-
-#: src/views/activities/SingleActivites.vue:33 src/views/news/SingleNews.vue:20
+#: src/views/activities/SingleActivites.vue:21 src/views/news/SingleNews.vue:20
 msgid "Return to overview"
 msgstr "Terug naar overzicht"
+
+#: src/views/activities/SingleActivites.vue:50
+msgid "See all photos"
+msgstr "Bekijk alle foto's"
 
 #: src/views/committees/CommitteesView.vue:3
 msgid "Our committees"

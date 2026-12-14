@@ -16,18 +16,6 @@
                             <div class="text" v-html="processedDescription"></div>
 
                             <div class="flex flex-col gap-2 pt-4">
-                                <RouterLink
-                                    v-if="queryItem && queryItem.photos.length > 0"
-                                    class="link flex flex-row"
-                                    :to="{
-                                        name: 'singleactivitiesphotos',
-                                        params: { id: queryItem.id },
-                                    }"
-                                >
-                                    {{ $gettext('View photos') }}
-                                    <ArrowRight />
-                                </RouterLink>
-
                                 <RouterLink class="link flex flex-row" :to="{ name: 'activities' }">
                                     <ArrowLeft />
                                     {{ $gettext('Return to overview') }}
@@ -55,6 +43,27 @@
 
                 <!-- Enrollment form TODO -->
             </div>
+            <SectionCard v-if="previewPhotos.length" class="col-span-12" :name="$gettext('Photos')">
+                <template #info>
+                    <RouterLink
+                        :to="{ name: 'singleactivitiesphotos', params: { id } }"
+                        class="link"
+                    >
+                        {{ $gettext('See all photos') }}
+                    </RouterLink>
+                </template>
+                <template #content>
+                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                        <AppImage
+                            v-for="thumbnail in previewPhotos"
+                            :key="thumbnail"
+                            :src="thumbnail"
+                            aspect="4/3"
+                            class="rounded max-sm:nth-[n+3]:hidden max-lg:nth-[n+4]:hidden"
+                        />
+                    </div>
+                </template>
+            </SectionCard>
         </div>
     </Content>
 </template>
@@ -64,7 +73,7 @@ import { computed, ref, watch } from 'vue'
 import { formattedData, markedText } from '@/functions/functions'
 import InformationActivites from '@/components/activities/InformationActivites.vue'
 import { useGettext } from 'vue3-gettext'
-import { ArrowRight, ArrowLeft } from '@lucide/vue'
+import { ArrowLeft } from '@lucide/vue'
 import { useQuery } from '@/composables/queries'
 import PlaceholderText from '@/components/placeholder/PlaceholderText.vue'
 import AppImage from '@/components/ui/AppImage.vue'
@@ -77,6 +86,14 @@ const props = defineProps<{ id: string }>()
 const { result, refetch, loading } = useQuery('singleActivites', { id: props.id })
 const queryResults = computed(() => result.value?.activity)
 const queryItem = computed(() => (queryResults.value ? queryResults.value : null))
+const previewPhotos = computed(() => {
+    const activity = queryItem.value
+    if (!activity || new Date(activity.begin).getTime() > Date.now()) return []
+    return activity.photos
+        .map((photo) => photo.thumbMedium)
+        .filter((src): src is string => !!src)
+        .slice(0, 5)
+})
 
 const processedDescription = ref<string>('')
 

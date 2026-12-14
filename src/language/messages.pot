@@ -66,6 +66,7 @@ msgstr ""
 #: src/components/activities/PastActivities.vue:100
 #: src/components/activities/PastActivities.vue:123
 #: src/components/placeholder/PastActivitiesPlaceholder.vue:13
+#: src/views/activities/SingleActivites.vue:46
 msgid "Photos"
 msgstr ""
 
@@ -328,13 +329,13 @@ msgstr ""
 msgid "Past activities"
 msgstr ""
 
-#: src/views/activities/SingleActivites.vue:27
-msgid "View photos"
-msgstr ""
-
-#: src/views/activities/SingleActivites.vue:33
+#: src/views/activities/SingleActivites.vue:21
 #: src/views/news/SingleNews.vue:20
 msgid "Return to overview"
+msgstr ""
+
+#: src/views/activities/SingleActivites.vue:50
+msgid "See all photos"
 msgstr ""
 
 #: src/views/committees/CommitteesView.vue:3
