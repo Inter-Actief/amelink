@@ -65,6 +65,7 @@ const { isLoading } = storeToRefs(loading)
  * visitor set up in it (a filter, a search) and fetch the first page on the way.
  */
 const viewKey = computed(() => {
+    if (route.name === 'activities') return route.path
     const query = { ...route.query }
 
     for (const param of PAGINATION_PARAMS) {

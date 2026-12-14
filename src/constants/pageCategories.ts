@@ -90,6 +90,7 @@ export const mainMenu: MenuItem[] = [
         images: ['/images/pillars/education/education0.jpg'],
         items: [
             { labelKey: 'Information', route: '/education' },
+            { labelKey: 'Education activities', route: '/activities' },
             { labelKey: 'Books', url: import.meta.env.VITE_WO4YOU_URL },
             { labelKey: 'Summaries', url: 'https://summaries.ia.utwente.nl/' },
             { labelKey: 'Tutoring', route: '/about/29/tutoring/' },
@@ -98,6 +99,11 @@ export const mainMenu: MenuItem[] = [
     {
         labelKey: 'Companies',
         route: '/companies',
+        items: [
+            { labelKey: 'Companies', route: '/companies' },
+            { labelKey: 'Career activities', route: '/activities' },
+            { labelKey: 'Company activities', route: '/activities' },
+        ],
         image: '/images/pillars/career/career0.jpg',
         images: [
             '/images/pillars/career/career0.jpg',

@@ -12,7 +12,6 @@ import type { FieldNode, OperationDefinitionNode } from 'graphql'
  */
 export const queries = {
     overviewActivities: gql.OverviewActivitiesDocument,
-    pastActivities: gql.PastActivitiesDocument,
     photosActivities: gql.PhotosActivitiesDocument,
     upcomingActivities: gql.UpcomingActivitiesDocument,
     overviewNews: gql.OverviewNewsDocument,

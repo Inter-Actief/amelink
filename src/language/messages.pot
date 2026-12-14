@@ -2,6 +2,86 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: src/views/activities/ActivitiesView.vue:139
+msgid "Add an activity label"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:151
+msgid "No matching labels"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:199
+msgid "Remove %{label}"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:35
+msgid "General"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:36
+msgid "Social"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:37
+msgid "Gaming"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:157
+msgid "Company activities"
+msgstr ""
+
+#: src/constants/pageCategories.ts
+msgid "Career activities"
+msgstr ""
+
+#: src/constants/pageCategories.ts
+msgid "Education activities"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:148
+msgid "All activity labels"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:143
+msgid "Activity label"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:36
+msgid "Upcoming"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:47
+msgid "Past"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:61
+msgid "Hide options"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:62
+msgid "Show all options"
+msgstr ""
+
+#: src/components/activities/OverviewActivities.vue:177
+msgid "Could not load activities."
+msgstr ""
+
+#: src/components/activities/OverviewActivities.vue:181
+msgid "No activities match these filters."
+msgstr ""
+
+#: src/components/activities/OverviewActivities.vue:182
+msgid "There are no activities yet."
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:75
+msgid "Open enrollment"
+msgstr ""
+
+#: src/views/activities/ActivitiesView.vue:83
+msgid "My enrollments"
+msgstr ""
+
 #: src/components/activities/InformationActivites.vue:2
 msgid "Who, what, where, when..."
 msgstr ""

@@ -42,7 +42,7 @@ const router = createRouter({
     scrollBehavior(to, from, savedPosition) {
         if (savedPosition) {
             return savedPosition
-        } else if (isPagingOnly(to, from)) {
+        } else if (isPagingOnly(to, from) || (to.name === 'activities' && from.name === to.name)) {
             // Turning a page replaces the query of the list the visitor is
             // already looking at; it must not send them back to the top of it.
             return false

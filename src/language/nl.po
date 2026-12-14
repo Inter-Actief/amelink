@@ -12,6 +12,82 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.6.1\n"
 
+#: src/views/activities/ActivitiesView.vue:139
+msgid "Add an activity label"
+msgstr "Activiteitenlabel toevoegen"
+
+#: src/views/activities/ActivitiesView.vue:151
+msgid "No matching labels"
+msgstr "Geen overeenkomende labels"
+
+#: src/views/activities/ActivitiesView.vue:199
+msgid "Remove %{label}"
+msgstr "%{label} verwijderen"
+
+#: src/views/activities/ActivitiesView.vue:36
+msgid "Social"
+msgstr "Sociaal"
+
+#: src/views/activities/ActivitiesView.vue:37
+msgid "Gaming"
+msgstr "Gamen"
+
+#: src/views/activities/ActivitiesView.vue:157
+msgid "Company activities"
+msgstr "Bedrijfsactiviteiten"
+
+#: src/constants/pageCategories.ts
+msgid "Career activities"
+msgstr "Carrièreactiviteiten"
+
+#: src/constants/pageCategories.ts
+msgid "Education activities"
+msgstr "Onderwijsactiviteiten"
+
+#: src/views/activities/ActivitiesView.vue:148
+msgid "All activity labels"
+msgstr "Alle activiteitenlabels"
+
+#: src/views/activities/ActivitiesView.vue:143
+msgid "Activity label"
+msgstr "Activiteitenlabel"
+
+#: src/views/activities/ActivitiesView.vue:36
+msgid "Upcoming"
+msgstr "Komend"
+
+#: src/views/activities/ActivitiesView.vue:47
+msgid "Past"
+msgstr "Afgelopen"
+
+#: src/views/activities/ActivitiesView.vue:61
+msgid "Hide options"
+msgstr "Opties verbergen"
+
+#: src/views/activities/ActivitiesView.vue:62
+msgid "Show all options"
+msgstr "Alle opties tonen"
+
+#: src/components/activities/OverviewActivities.vue:177
+msgid "Could not load activities."
+msgstr "Activiteiten konden niet worden geladen."
+
+#: src/components/activities/OverviewActivities.vue:181
+msgid "No activities match these filters."
+msgstr "Er zijn geen activiteiten die aan deze filters voldoen."
+
+#: src/components/activities/OverviewActivities.vue:182
+msgid "There are no activities yet."
+msgstr "Er zijn nog geen activiteiten."
+
+#: src/views/activities/ActivitiesView.vue:75
+msgid "Open enrollment"
+msgstr "Inschrijving open"
+
+#: src/views/activities/ActivitiesView.vue:83
+msgid "My enrollments"
+msgstr "Mijn inschrijvingen"
+
 #: src/components/activities/InformationActivites.vue:2
 msgid "Who, what, where, when..."
 msgstr "Wie, wat, waar, wanneer..."

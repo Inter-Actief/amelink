@@ -1,5 +1,13 @@
-query OverviewActivities($limit: Int, $offset: Int, $startDate: DateTime!) {
-  activities(limit: $limit, offset: $offset, begin_Gt: $startDate, ordering: "begin,asc") {
+query OverviewActivities($limit: Int, $offset: Int, $startDate: DateTime, $endDate: DateTime, $searchEn: String, $searchNl: String, $ordering: String!, $past: Boolean!) {
+  activities(
+    limit: $limit
+    offset: $offset
+    begin_Gt: $startDate
+    begin_Lt: $endDate
+    ordering: $ordering
+    summaryEn_Icontains: $searchEn
+    summaryNl_Icontains: $searchNl
+  ) {
     results {
       id
       begin
@@ -11,31 +19,10 @@ query OverviewActivities($limit: Int, $offset: Int, $startDate: DateTime!) {
       activityLabel {
         name
         color
-        active
       }
+      photos @include(if: $past) { caption }
     }
     totalCount
-  }
-}
-
-query PastActivities($limit: Int, $offset: Int, $endDate: DateTime, $search: String) {
-  activities(
-    limit: $limit
-    offset: $offset
-    ordering: "begin,desc"
-    begin_Lt: $endDate
-    summaryNl_Icontains: $search
-  ) {
-    totalCount
-    results {
-      id
-      begin
-      description
-      summary
-      photos {
-        caption
-      }
-    }
   }
 }
 
